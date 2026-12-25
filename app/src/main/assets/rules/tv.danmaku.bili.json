@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "package": "tv.danmaku.bili",
+  "name": {
+    "en": "Bilibili",
+    "zh": "哔哩哔哩"
+  },
+  "scope": {
+    "en": "Vertical Story feed",
+    "zh": "竖屏连播"
+  },
+  "testedVersions": [
+    "9.22.0"
+  ],
+  "players": [
+    {
+      "activities": [],
+      "pager": "story_view_pager",
+      "required": [
+        "story_activity_root"
+      ],
+      "excluded": [
+        "story_bottom_pager",
+        "story_comment_container"
+      ],
+      "progress": "story_ctrl_seekbar",
+      "clickTargets": [
+        "comment_layout",
+        "container_top_back",
+        "story_ctrl_play"
+      ],
+      "openingActivity": "com.bilibili.video.story.StoryVideoActivity"
+    }
+  ]
+}

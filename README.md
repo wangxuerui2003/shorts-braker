@@ -1,141 +1,99 @@
-# 只看这一条
+# Shorts Braker
 
-Android 13 及以上的本地小工具，针对竖屏视频播放器拦住滑动换片。
-点开的那一条仍可观看、暂停和拖进度，按返回就能离开。
-没有账号、联网权限、后台电脑依赖或「再刷几分钟」按钮。
+[简体中文](README.zh-CN.md)
 
-## 使用
+Watch the one short video you opened.
+The swipe to the next one does nothing.
 
-安装 [OneClip 1.2](dist/OneClip-1.2.apk)，打开「只看这一条」，按提示进入系统无障碍设置并开启同名服务。
-返回应用，看到「保护已开启」表示服务已连接。
-这只说明服务连接正常，具体视频页还需要匹配下面的规则。
-首次挡住换片时，播放器顶部会短暂显示文字。
-不需要 USB 或无线调试。
-需要停用时，在系统无障碍设置中关闭服务即可。
+Shorts Braker is a small Android app that puts a brake on endless vertical video feeds.
+You can still play, pause, seek, read comments and go back.
+Only the swipe that would bring the next video is blocked.
+There is no account, no network permission, no timer and no "five more minutes" button.
 
-| 应用 | 已验证入口 | 保留操作 |
+It works with four apps out of the box, and you can teach it a new app on the phone in about four taps, without writing code.
+
+## Supported apps
+
+| App | Page it covers | Tested version |
 | --- | --- | --- |
-| 哔哩哔哩 9.22.0 | 首页标有「竖屏」的卡片，进入 Story 连播 | 暂停、拖进度、打开和滚动评论、返回，普通详情页不覆盖 |
-| 微信 8.0.80 | 发现 → 视频号 → 推荐 | 暂停、拖进度、滚动评论、返回，微信主界面不覆盖 |
-| YouTube 21.15.291 | 底部 Shorts 标签、首页 Shorts 卡片 | 暂停、拖进度、滚动评论、返回，首页和普通视频不覆盖 |
-| Instagram 425.0.0.47.61 | 底部 Reels 标签 | 暂停、拖进度、滚动评论、返回，首页动态不覆盖 |
+| Bilibili | Vertical Story feed | 9.22.0 |
+| WeChat Channels | Feed opened from Discover | 8.0.80 |
+| YouTube | Shorts | 21.15.291 |
+| Instagram | Reels | 425.0.0.47.61 |
 
-保护针对滑动换片。
-应用自己播放下一条、退出后再点开另一条、浏览器、微信聊天分享页、长按倍速和横屏并未包含在验证范围内。
-YouTube 和 Instagram 只支持官方 Android 应用，不包含网页版、第三方客户端、Instagram Lite 和抖音。
-系统先把触摸交给了播放器、随后才通知服务页面出现时，已经开始的第一次划动可能漏掉。
-视频号进度条依赖本机布局估算，其他机型、显示缩放和版本上需要重新校准。
-遇到未识别的页面时不会封锁整个应用。
-如果在播放器内才开启服务，建议先返回再重新进入，视频号依赖进入页面的事件。
-MIUI 重启、长时间熄屏或后台清理后请检查连接状态，这些情况还没有做长期测试。
+Other versions often work too, but an app update can rename its controls and break a rule.
+When that happens, teach the app again.
+See [what was tested and how](docs/verification.md).
 
-## 权限
+## Install
 
-无障碍服务有读取界面结构、查看窗口状态和模拟手势的能力，这是一项高权限授权。
-启动时服务从平台注册表设置事件订阅范围。
-服务比较焦点窗口编号、包名、页面名、控件 ID 和尺寸，不读取聊天文字，不截图，不记录观看历史。
-视频号评论展开时会临时保留列表容器，用于确认评论关闭，没有遍历评论行。
-正式包不输出手势调试日志。
-平台更新可能使规则失效，误拦时可通过系统返回离开。
+You need Android 13 or later.
 
-## 新增平台
+1. Download the APK from the [latest release](../../releases/latest) and install it.
+2. Open Shorts Braker and tap **Open accessibility settings**.
+3. Turn on the service called **Shorts Braker**.
 
-所有平台声明都在 [Platforms.java](app/src/main/java/local/oneclip/Platforms.java)。
-同一种页面结构只需添加一个 Profile、注册到 ALL 并补测试。
-服务的包名过滤和状态页列表都由 ALL 生成。
-不要在 ClipService、Shield 和 TouchTrace 中按包名写分支。
+If Android says the setting is restricted, open the system page **Apps > Shorts Braker**, tap the menu in the top corner and choose **Allow restricted settings**.
+Android shows this for apps that were not installed from a store.
 
-1. 在新 App 上分别采集目标播放器、普通详情、首页、搜索、评论、广告和直播页的结构。
-   只需要包名、页面名、可见控件 ID、边界和窗口变化。
-   不凭视频长度、滑动次数或「推荐」等文案猜测。
-2. 如果窗口根节点能查到播放器，参考 BILI。
-   设置独有的翻页容器、同时存在的控件、需要放行的面板、进度条与可直接点击的按钮。
-   进度条可以是控件本身，也可以是直接包含 SeekBar 的容器。
-   若有明确的上一条或下一条按钮，将控件 ID 加入 skipButtons，按钮不可见时不会按坐标拦截。
-   可选的 openingActivity 只适用于专用播放器，最多提前保护 750 毫秒，结构未验证时不回放触摸。
-3. 如果窗口根节点为空，但系统事件能拿到播放器，参考 CHANNELS。
-   这种规则要求精确的页面白名单、翻页控件 ID、一个直接子控件 ID，以及评论列表类名。
-   进度条位置传 0 可关闭推算。
-   页面证据仅在同一焦点窗口内生效。
-4. 加入 [PlatformTest.java](tests/PlatformTest.java) 的正反例，检查不匹配、面板开关、焦点丢失和版本差异。
-   最后才在真实设备上验收。
+To stop using it, turn the service off in the same place or uninstall the app.
 
-下例仅演示接入方式，所有名字都是示意值，不能当成抖音的实际控件。
+## Teach it a new app
 
-```java
-static final Profile EXAMPLE = new Profile(
-        "example.video", "示例视频", "竖屏推荐", Set.of("example.video.FeedActivity"),
-        "feed_pager", List.of("player_controls"), List.of("comment_panel"),
-        "playback_bar", List.of("open_comments"), null, null, List.of());
+Tap **Teach a new app**, pick the app, and follow the card that floats on top of it:
 
-static final List<Profile> ALL = List.of(BILI, CHANNELS, YOUTUBE, INSTAGRAM, EXAMPLE);
-```
+1. Open a video and tap **This is it**.
+2. Swipe to the next video, pause it, and tap again.
+3. Open the comments and tap again, or skip this step if there are none.
+4. Leave the video, open a normal page such as home or messages, and tap again.
 
-如果新平台暴露的结构和两种规则都不一样，需要先补一种识别方法。
-手势、焦点校验和透明层仍可复用。
+Shorts Braker compares these pages, works out what is unique to the video page and writes a rule.
+It then checks the rule against every page you showed it.
+The rule is only saved if it matches the videos and nothing else, and it starts working right away.
 
-## 构建和验收
+You can export the rule as a file, send it to a friend who can import it, or [contribute it](CONTRIBUTING.md#add-an-app) so everyone gets it in the next version.
 
-使用 JDK 21、Android SDK 36、Build Tools 36.1.0，Java 源码级别 17。
-构建和签名命令均不操作手机。
+Some apps hide their page structure from accessibility services, or draw everything on one canvas.
+Those cannot be taught this way.
+Shorts Braker tells you so and lets you export what it saw, which is a good start for a [hand-written rule](docs/rules.md).
+
+## What it does not do
+
+- It blocks the swipe, not autoplay.
+  If the app moves on by itself when a video ends, turn that option off in the app.
+- It does not stop you from going back and opening another video.
+- It covers Android apps, not the same sites in a browser.
+- A swipe made in the first fraction of a second, before Android reports that the page has opened, can get through.
+- It covers portrait video only.
+
+## Permissions and privacy
+
+Android has no small permission for this job, so the app needs an accessibility service.
+That is a powerful permission and you should know what it is used for:
+
+- **Reading page structure**: control IDs, control types, sizes and positions, to recognise a video page.
+  The code never asks for the text or descriptions of a control.
+- **Sending gestures**: to pass your own taps and seek drags on to the video under the transparent layer.
+
+The app has no internet permission, so it cannot send anything anywhere.
+It takes no screenshots and keeps no history.
+The only files it writes are the rules you teach or import, and the page structure recorded during a lesson.
+Exported files contain control IDs, sizes, the app version and nothing you typed or watched.
+
+## Build
+
+Use JDK 21 and Android SDK 36.
 
 ```sh
-./tests/verify.sh
 ./gradlew check assembleDebug
-./scripts/package.sh
 ```
 
-签名脚本首次执行会在当前用户的 `~/.android/oneclip/` 生成个人签名文件和密码，后续复用。
-请将这个目录单独安全备份，丢失后无法使用相同签名覆盖安装。
-生成文件为 `app/build/outputs/apk/release/OneClip.apk`。
-当前工作区的 `dist/OneClip-1.2.apk` 是独立副本，二进制产物不随 Git 提交。
+The APK is written to `app/build/outputs/apk/debug/`.
+[CONTRIBUTING.md](CONTRIBUTING.md) covers the code layout, the emulator tests and signed builds.
 
-## 验收记录
+## License
 
-设备为 Redmi K60 至尊版，Android 13、MIUI 14，分辨率 1220 × 2712。
-通过无线 ADB 在实体屏幕上注入触摸，结合焦点窗口、系统触摸范围和操作前后画面核对。
-以下是本机本版本上的观察，未逐帧检查每次滑动，也未验证其他手机。
+[GPL-3.0](LICENSE).
+If you publish a modified version, you must publish its source under the same license.
 
-### 1.2 新增 Instagram Reels
-
-- 覆盖安装后，状态页列出四款应用，服务保持连接。
-  通过底部 Reels 标签进入后，点按视频出现暂停按钮，画面在 3 秒内保持静止。
-  横拖底部 scrubber 后画面和播放位置均改变。
-- 最终签名包连续 30 次混合上划、下划、快划、斜划和边缘起手，前后仍停在同一作者的同一条 Reels。
-  评论面板打开时覆盖层撤掉，评论可滚动，关闭后恢复拦截。
-  退出 Reels 后首页动态可正常滚动，按 Home 后覆盖层撤掉，系统返回可离开 Reels。
-- 首页动态会保留一个不可见且宽度为零的 clips_viewer_view_pager。
-  必须同时出现大尺寸 clips_media_component、clips_video_container 与 clips_item_overlay_component，bottom_sheet_container 出现时不能匹配。
-  进度条例外取 scrubber 的实际边界。
-- 没有验证广告、直播、分享链接、好友 Reels 标签、Instagram Lite、网页版或长按手势。
-- 210 项本地检查通过，Android Lint 没有发现问题。
-  1.2 包的 SHA-256 与手机安装包一致，值为 `467d5834ed60d97f7aa230b73b84d9f6d2c332d3a85ad9b7fb8c63df864ae087`。
-
-### 1.1 新增 YouTube Shorts
-
-- 覆盖安装后，状态页列出三款应用，服务保持连接。
-  通过 Shorts 标签进入后，上划未换片，暂停并横拖进度条后画面和播放位置均改变。
-  随后连续 30 次混合上划、下划、快划、斜划和边缘起手，前后停在同一帧。
-  从首页 Shorts 卡片进入也能拦住上下换片。
-- 评论面板打开时覆盖层撤掉，评论可滚动，关闭后恢复拦截。
-  普通 55:08 视频可播放，详情列表和退出 Shorts 后的首页可正常滚动。
-  没有验证所有版本的广告、直播、分享链接、评论面板上方区域或无障碍换片按钮的实际操作。
-- 首页残留的 reel_time_bar 不能作为播放器证据。
-  必须同时出现大尺寸 reel_recycler、reel_watch_fragment_root、reel_player_page_container 与 reel_watch_player。
-  进度条例外取 reel_time_bar 下的 SeekBar 实际边界。
-- 199 项本地检查通过，Android Lint 没有发现问题。
-  1.1 包的 SHA-256 与手机安装包一致，值为 `df38a9bf75adf8adb96ef8fd3f21dc9ffb2677a1dab730f8801fa0a34f6a3bb4`。
-
-### 1.0 哔哩哔哩和微信视频号
-
-- 最终签名包下，B 站和视频号各跑了 30 次上划、下划、斜划、连续快划、边缘和进度条起手，前后均停在同一条。
-  B 站暂停进度保持在 00:30 / 01:25。
-- 两款应用均测过暂停、进度拖动和评论。
-  视频号评论关闭后曾有一次触摸区域未恢复，增加容器复查后连续 4 轮打开、滚动、关闭均恢复到全屏。
-  B 站按 Home 后复核桌面没有残留覆盖窗口。
-- 同轮早期签名包的 B 站 35:05 普通视频详情页无覆盖。
-  开发包实测进入播放器后约 0.46 秒发起的滑动被拦，约 0.29 秒的那次尚未收到播放器事件，不能算拦截成功。
-- 187 项本地检查通过，Android Lint 没有发现问题。
-  最终 APK 的 SHA-256 与设备安装包一致，值为 `5352a1cddca5a6266b3b186542de3ff34d63111c5bfeea4df2881823afc83571`。
-
-[初始方案](PLAN.md) 和 [早期 B 站原型记录](BILIBILI.md) 保留为历史资料。
+Shorts Braker is an independent project and is not affiliated with any of the apps it supports.

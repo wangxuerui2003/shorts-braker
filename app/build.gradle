@@ -3,24 +3,24 @@ plugins {
 }
 
 android {
-    namespace 'local.oneclip'
+    namespace 'io.github.wangxuerui2003.shortsbraker'
     compileSdk 36
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
     defaultConfig {
-        applicationId 'local.oneclip'
+        applicationId 'io.github.wangxuerui2003.shortsbraker'
         minSdk 33
         targetSdk 36
-        versionCode 4
-        versionName '1.2'
+        versionCode 5
+        versionName '2.0.0'
     }
     buildFeatures { buildConfig = true }
 }
 
-def ruleTests = tasks.register('verifyRules', Exec) {
-    workingDir rootDir
-    commandLine 'sh', 'tests/verify.sh'
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20260814'
 }
-tasks.named('check') { dependsOn ruleTests }

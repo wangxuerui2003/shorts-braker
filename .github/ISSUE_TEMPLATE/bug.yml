@@ -1,0 +1,29 @@
+name: Something is wrong / 出了问题
+description: A swipe got through, a normal page is blocked, or the app misbehaves.
+labels: [bug]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What happened / 问题类型
+      options:
+        - A swipe still changes the video / 划动仍然会换片
+        - A normal page is blocked / 普通页面被误拦
+        - Taps, seeking or comments do not work / 点按、拖进度或评论不正常
+        - Something else / 其他
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions / 版本
+      placeholder: Shorts Braker 2.0.0, YouTube 21.15.291, Pixel 8, Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps / 怎么复现
+      description: Which page were you on, how did you get there, and what did you do? / 在哪个页面、怎么进去的、做了什么操作？
+    validations:
+      required: true

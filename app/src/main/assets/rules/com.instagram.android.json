@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "package": "com.instagram.android",
+  "name": {
+    "en": "Instagram"
+  },
+  "scope": {
+    "en": "Reels"
+  },
+  "testedVersions": [
+    "425.0.0.47.61"
+  ],
+  "players": [
+    {
+      "activities": [],
+      "pager": "clips_viewer_view_pager",
+      "required": [
+        "clips_media_component",
+        "clips_video_container",
+        "clips_item_overlay_component"
+      ],
+      "excluded": [
+        "bottom_sheet_container"
+      ],
+      "progress": "scrubber",
+      "clickTargets": [
+        "comment_button",
+        "like_button",
+        "save_button",
+        "direct_share_button",
+        "clips_ufi_more_button_component",
+        "media_album_art_button"
+      ]
+    }
+  ]
+}

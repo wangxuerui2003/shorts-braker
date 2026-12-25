@@ -1,0 +1,38 @@
+name: Add an app / 添加新应用
+description: Share a rule you taught on your phone, or ask for help with an app that cannot be taught.
+title: "[app] "
+labels: [new app]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: App and version / 应用和版本
+      placeholder: Example Video 3.1.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version / 手机和 Android 版本
+      placeholder: Pixel 8, Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: file
+    attributes:
+      label: Exported file / 导出的文件
+      description: |
+        In Shorts Braker, tap the app in the list and choose Export, then drag the file here. It holds control IDs and sizes, not the text on your screen.
+        在 Shorts Braker 的列表里点这个应用，选「导出」，把文件拖到这里。文件里只有控件 ID 和尺寸，没有屏幕上的文字。
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: What works / 试过哪些操作
+      options:
+        - label: Swiping up and down is blocked / 上划和下划都挡住了
+        - label: Pause and seek still work / 暂停和拖进度正常
+        - label: Comments open, scroll and close, and swiping is blocked again afterwards / 评论能打开、滚动、关闭，关闭后仍能挡住
+        - label: Home, search and messages scroll normally / 首页、搜索和消息能正常滚动
+        - label: The app could not be taught / 这个应用教不会

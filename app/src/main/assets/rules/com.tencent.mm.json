@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "package": "com.tencent.mm",
+  "name": {
+    "en": "WeChat Channels",
+    "zh": "微信视频号"
+  },
+  "scope": {
+    "en": "Feed opened from Discover",
+    "zh": "从发现页进入的连播"
+  },
+  "testedVersions": [
+    "8.0.80"
+  ],
+  "players": [
+    {
+      "activities": [
+        "com.tencent.mm.plugin.finder.ui.FinderHomeAffinityUI"
+      ],
+      "pager": "o8_",
+      "required": [
+        "ums"
+      ],
+      "eventFeed": {
+        "panelClass": "androidx.recyclerview.widget.RecyclerView",
+        "seekPosition": 0.905
+      }
+    }
+  ]
+}

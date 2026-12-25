@@ -1,6 +1,6 @@
 <resources>
     <color name="pine">#123F38</color>
-    <style name="OneClip" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="ShortsBraker" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowBackground">#F5F7F2</item>
         <item name="android:windowLightStatusBar">true</item>

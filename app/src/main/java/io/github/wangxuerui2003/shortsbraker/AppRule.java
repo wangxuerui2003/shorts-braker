@@ -1,0 +1,57 @@
+package io.github.wangxuerui2003.shortsbraker;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+record AppRule(String pkg, Map<String, String> name, Map<String, String> scope,
+               List<String> testedVersions, List<Player> players) {
+    private static final Pattern PACKAGE = Pattern.compile("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+");
+
+    AppRule {
+        if (pkg == null || !PACKAGE.matcher(pkg).matches())
+            throw new IllegalArgumentException("Invalid package name");
+        if (players == null || players.isEmpty() || players.size() > 16)
+            throw new IllegalArgumentException("An app rule needs between 1 and 16 players");
+        name = immutableMap(name);
+        scope = immutableMap(scope);
+        testedVersions = testedVersions == null ? List.of() : List.copyOf(testedVersions);
+        players = Collections.unmodifiableList(new ArrayList<>(players));
+    }
+
+    private static Map<String, String> immutableMap(Map<String, String> input) {
+        if (input == null) return Map.of();
+        return Collections.unmodifiableMap(new LinkedHashMap<>(input));
+    }
+
+    boolean accepts(String activity) {
+        for (Player player : players) if (player.accepts(activity)) return true;
+        return false;
+    }
+
+    boolean opens(String activity) {
+        for (Player player : players)
+            if (player.openingActivity() != null && player.openingActivity().equals(activity)) return true;
+        return false;
+    }
+
+    Player feed(String activity) {
+        for (Player player : players) if (player.events() != null && player.accepts(activity)) return player;
+        return null;
+    }
+
+    String fullId(String id) {
+        return id.contains(":id/") ? id : pkg + ":id/" + id;
+    }
+
+    static String localized(Map<String, String> text, String language) {
+        if (text == null || text.isEmpty()) return "";
+        String value = text.get(language);
+        if (value != null) return value;
+        value = text.get("en");
+        return value != null ? value : text.values().iterator().next();
+    }
+}

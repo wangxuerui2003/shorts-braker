@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "package": "com.google.android.youtube",
+  "name": {
+    "en": "YouTube"
+  },
+  "scope": {
+    "en": "Shorts"
+  },
+  "testedVersions": [
+    "21.15.291"
+  ],
+  "players": [
+    {
+      "activities": [],
+      "pager": "reel_recycler",
+      "required": [
+        "reel_watch_fragment_root",
+        "reel_player_page_container",
+        "reel_watch_player"
+      ],
+      "excluded": [
+        "app_engagement_panel",
+        "reel_generic_ghost_loader"
+      ],
+      "progress": "reel_time_bar",
+      "clickTargets": [
+        "reel_play_pause_button"
+      ],
+      "skipButtons": [
+        "reel_next_reel_button",
+        "reel_prev_reel_button",
+        "reel_horizontal_next_reel_button",
+        "reel_horizontal_prev_reel_button"
+      ]
+    }
+  ]
+}
