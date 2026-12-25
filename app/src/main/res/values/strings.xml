@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">只看这一条</string>
+    <string name="on">●　保护已开启</string>
+    <string name="off">○　保护未开启</string>
+    <string name="headline">看完这一条，就停在这里</string>
+    <string name="live_detail">识别到竖屏连播后，上下划不会换片。想换个视频，按返回再选一个。</string>
+    <string name="setup_detail">在系统无障碍设置的「已下载的应用」里找到「只看这一条」，开启服务后回到这里核对。</string>
+    <string name="open_settings">打开无障碍设置</string>
+    <string name="coverage">保护范围</string>
+    <string name="how">可以暂停、拖进度、翻评论。普通播放器照常使用。首次挡住换片时，屏幕上方会提示一次。</string>
+    <string name="privacy">权限与隐私</string>
+    <string name="help">如果更新后出现误拦，可以按系统返回键离开。应用自动播放下一条时，滑动保护不会阻止它。</string>
+    <string name="swipe_hint">已挡住换片，继续看这一条</string>
+    <string name="explanation">识别支持的短视频播放器，拦住滑动换片。需要读取界面结构、检查当前窗口、模拟点击和拖动进度条。所有处理在手机上完成，不联网，不保存屏幕内容。可在系统设置中关闭。</string>
+</resources>
