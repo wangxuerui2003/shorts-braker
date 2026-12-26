@@ -366,11 +366,14 @@ public final class ShortsBrakerEndToEndTest {
     private void waitForGuard() {
         waitFor(() -> {
             try {
-                return shell("logcat -d -s ShortsBraker:I").contains("guard on");
+                String log = shell("logcat -d -s ShortsBraker:I");
+                int on = log.lastIndexOf("guard on"), off = log.lastIndexOf("guard off");
+                return on >= 0 && on > off;
             } catch (IOException e) {
                 return false;
             }
         }, 8000, "guard did not turn on");
+        SystemClock.sleep(600);
     }
 
     private void launch(String pkg) {
@@ -432,12 +435,13 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     private UiObject2 findInMain(BySelector selector) {
+        assertNotNull("main rule list did not load", waitRes(APP, "rule_row", 7000));
         for (int i = 0; i < 7; i++) {
             UiObject2 object = device.findObject(selector);
             if (object != null) return object;
             int x = device.getDisplayWidth() / 2, h = device.getDisplayHeight();
-            device.swipe(x, (int) (h * .72), x, (int) (h * .42), 14);
-            SystemClock.sleep(350);
+            device.swipe(x, (int) (h * .72), x, (int) (h * .42), 35);
+            device.wait(Until.hasObject(selector), 500);
         }
         return device.findObject(selector);
     }
@@ -541,7 +545,16 @@ public final class ShortsBrakerEndToEndTest {
             if (check.ok()) return;
             SystemClock.sleep(100);
         }
-        org.junit.Assert.fail(message);
+        org.junit.Assert.fail(message + traceTail());
+    }
+
+    private String traceTail() {
+        try {
+            String log = shell("logcat -d -s ShortsBraker:I");
+            return log.isEmpty() ? "" : " log=" + log;
+        } catch (IOException e) {
+            return "";
+        }
     }
 
     private interface Check { boolean ok(); }
