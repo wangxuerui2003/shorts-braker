@@ -184,7 +184,9 @@ final class PlayerReader {
         float value = range.getMin() + portion * (range.getMax() - range.getMin());
         Bundle arguments = new Bundle();
         arguments.putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, value);
-        return node.performAction(action, arguments);
+        boolean done = node.performAction(action, arguments);
+        if (done) BrakeService.trace("direct seek");
+        return done;
     }
 
     private static AccessibilityNodeInfo actionAt(AccessibilityNodeInfo node, float x, float y,

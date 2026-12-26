@@ -395,17 +395,37 @@ public final class ShortsBrakerEndToEndTest {
             opened = device.wait(Until.hasObject(By.pkg(pkg)), 5000) && waitForFocus(pkg, 1500);
         }
         assertTrue(pkg + " did not open; last reporting package=" + device.getCurrentPackageName()
-                + " focus=" + shellQuiet("dumpsys window | grep mCurrentFocus"), opened);
+                + " focus=" + windowFocus(), opened);
         SystemClock.sleep(300);
     }
 
     private boolean waitForFocus(String pkg, long timeout) {
         long end = SystemClock.uptimeMillis() + timeout;
         while (SystemClock.uptimeMillis() < end) {
-            if (shellQuiet("dumpsys window | grep mCurrentFocus").contains(pkg + "/")) return true;
+            if (windowFocus().contains(pkg + "/")) return true;
             SystemClock.sleep(150);
         }
         return false;
+    }
+
+    private String windowFocus() {
+        StringBuilder focused = new StringBuilder();
+        boolean applications = false;
+        for (String line : shellQuiet("dumpsys input").split("\\n")) {
+            if (line.contains("FocusedApplications")) {
+                applications = true;
+            } else if (line.contains("FocusedWindows")) {
+                break;
+            } else if (applications) {
+                focused.append(line.trim()).append(' ');
+            }
+        }
+        if (focused.length() == 0) {
+            for (String line : shellQuiet("dumpsys window").split("\\n")) {
+                if (line.contains("mCurrentFocus")) return line.trim();
+            }
+        }
+        return focused.toString();
     }
 
     private UiObject2 waitDemo(String control, long timeout) {
@@ -458,7 +478,7 @@ public final class ShortsBrakerEndToEndTest {
     private UiObject2 findInMain(BySelector selector) {
         assertNotNull("main rule list did not load; last reporting package=" + device.getCurrentPackageName()
                 + " appPid=" + shellQuiet("pidof " + APP)
-                + " focus=" + shellQuiet("dumpsys window | grep mCurrentFocus"),
+                + " focus=" + windowFocus(),
                 waitRes(APP, "rule_row", 7000));
         for (int i = 0; i < 7; i++) {
             UiObject2 object = device.findObject(selector);
