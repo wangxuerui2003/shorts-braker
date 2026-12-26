@@ -80,6 +80,7 @@ public final class ShortsBrakerEndToEndTest {
             SystemClock.sleep(250);
         }
         assertTrue("Shorts Braker service did not connect", connected);
+        SystemClock.sleep(1500);
         shell("logcat -c");
         resetDemoState();
         launch(DEMO);
@@ -397,7 +398,10 @@ public final class ShortsBrakerEndToEndTest {
             InstrumentationRegistry.getInstrumentation().getTargetContext().startActivity(intent);
             opened = waitForFocus(pkg, 5000);
         }
-        if (opened) device.wait(Until.hasObject(By.pkg(pkg)), 4000);
+        if (opened) {
+            device.wait(Until.hasObject(By.pkg(pkg)), 4000);
+            device.waitForIdle(2000);
+        }
         assertTrue(pkg + " did not open; last reporting package=" + device.getCurrentPackageName()
                 + " focus=" + windowFocus(), opened);
         SystemClock.sleep(300);
@@ -494,6 +498,7 @@ public final class ShortsBrakerEndToEndTest {
     private UiObject2 findInMain(BySelector selector) {
         assertNotNull("main rule list did not load; last reporting package=" + device.getCurrentPackageName()
                 + " appPid=" + shellQuiet("pidof " + APP)
+                + " nodes=" + device.findObjects(By.pkg(APP)).size()
                 + " focus=" + windowFocus(),
                 waitRes(APP, "rule_row", 12000));
         for (int i = 0; i < 7; i++) {
