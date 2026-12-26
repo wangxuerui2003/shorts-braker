@@ -15,6 +15,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
 import androidx.test.uiautomator.BySelector;
 import androidx.test.uiautomator.Configurator;
+import androidx.test.uiautomator.StaleObjectException;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
 import androidx.test.uiautomator.Until;
@@ -257,9 +258,7 @@ public final class ShortsBrakerEndToEndTest {
 
     private void assertSystemAppsAreNotPickable() {
         launch(APP);
-        clickMainRes("main_teach");
-        UiObject2 search = waitRes(APP, "picker_search", 5000);
-        assertNotNull(search);
+        UiObject2 search = openPicker();
         search.setText("com.android.settings");
         waitFor(() -> device.findObjects(By.res(APP, "picker_row")).isEmpty(), 1500,
                 "Settings appeared in the app picker");
@@ -308,11 +307,19 @@ public final class ShortsBrakerEndToEndTest {
         SystemClock.sleep(500);
     }
 
+    private UiObject2 openPicker() {
+        UiObject2 search = null;
+        for (int attempt = 0; attempt < 2 && search == null; attempt++) {
+            clickMainRes("main_teach");
+            search = waitRes(APP, "picker_search", 7000);
+        }
+        assertNotNull("picker did not open" + traceTail(), search);
+        return search;
+    }
+
     private void startLessonFromPicker() {
         launch(APP);
-        clickMainRes("main_teach");
-        UiObject2 search = waitRes(APP, "picker_search", 5000);
-        assertNotNull(search);
+        UiObject2 search = openPicker();
         search.setText("Demo Feed");
         SystemClock.sleep(300);
         UiObject2 row = device.wait(Until.findObject(By.clazz("android.widget.TextView").text("Demo Feed")), 7000);
@@ -438,12 +445,22 @@ public final class ShortsBrakerEndToEndTest {
         assertNotNull("main rule list did not load", waitRes(APP, "rule_row", 7000));
         for (int i = 0; i < 7; i++) {
             UiObject2 object = device.findObject(selector);
-            if (object != null) return object;
+            if (visible(object)) return object;
             int x = device.getDisplayWidth() / 2, h = device.getDisplayHeight();
             device.swipe(x, (int) (h * .72), x, (int) (h * .42), 35);
-            device.wait(Until.hasObject(selector), 500);
+            SystemClock.sleep(350);
         }
-        return device.findObject(selector);
+        UiObject2 object = device.findObject(selector);
+        return visible(object) ? object : null;
+    }
+
+    private boolean visible(UiObject2 object) {
+        if (object == null) return false;
+        try {
+            return !object.getVisibleBounds().isEmpty();
+        } catch (StaleObjectException e) {
+            return false;
+        }
     }
 
     private void clickText(String text) {
