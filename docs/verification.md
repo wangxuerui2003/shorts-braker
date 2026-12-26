@@ -23,6 +23,8 @@ The video was paused before most swipe runs, so that any change on the screen wo
 | X 12.9.0-release.0 | 15 | pause, comments, home page scrolling |
 
 The rules for Xiaohongshu, Facebook and X were made by teaching the apps on this phone, not by hand.
+The signed 2.0.0 build was then checked again with 12 swipes each in Bilibili and Xiaohongshu.
+The other five apps were not repeated with that build.
 
 ### OneClip 1.0 to 1.2
 
@@ -56,3 +58,6 @@ The [original notes](history/oneclip-releases.md) are in Chinese.
 - Unit tests cover rule parsing, rule learning, page matching and gesture decisions.
 - End-to-end tests run on an emulator against the fake short-video app in [`demo/`](../demo).
   They teach that app from scratch, then check that swipes are blocked and that pause, seek, comments and normal pages still work.
+- The last full run passed 9 of 9 on Android 14.
+  On Android 16 it passed 8 of 9: one test swipe that should have changed the page did not, with no rule saved and nothing blocked by the app, and the same test passed when repeated.
+  That check now swipes up to three times, and it passed on Android 16 before the emulator was closed.

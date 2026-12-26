@@ -93,10 +93,7 @@ public final class ShortsBrakerEndToEndTest {
         assertSystemAppsAreNotPickable();
         launch(DEMO);
         openFeed();
-        int page = DemoState.page.get();
-        swipeUp(35);
-        waitFor(() -> DemoState.page.get() != page, 2500, "control swipe did not change the page");
-        assertNotEquals(page, DemoState.page.get());
+        swipeChangesPage(35, "control swipe did not change the page");
     }
 
     @Test public void t02_lessonBlocksSwipesButKeepsControls() {
@@ -154,10 +151,7 @@ public final class ShortsBrakerEndToEndTest {
         clickText("DELETE");
         launch(DEMO);
         openFeed();
-        int page = DemoState.page.get();
-        swipeUp(18);
-        waitFor(() -> DemoState.page.get() != page, 2500, "swipe stayed blocked after delete");
-        assertNotEquals(page, DemoState.page.get());
+        swipeChangesPage(18, "swipe stayed blocked after delete");
     }
 
     @Test public void t04_allHomeCapturesFailAndSaveNoRule() throws Exception {
@@ -175,10 +169,7 @@ public final class ShortsBrakerEndToEndTest {
         clickRes(APP, "lesson_close");
         SystemClock.sleep(400);
         openFeed();
-        int page = DemoState.page.get();
-        swipeUp(18);
-        waitFor(() -> DemoState.page.get() != page, 2500, "swipe was blocked although no rule was saved");
-        assertNotEquals(page, DemoState.page.get());
+        swipeChangesPage(18, "swipe was blocked although no rule was saved");
     }
 
     @Test public void t05_captureInWrongAppRecordsNothing() {
@@ -429,6 +420,16 @@ public final class ShortsBrakerEndToEndTest {
         int x = device.getDisplayWidth() / 2, h = device.getDisplayHeight();
         device.swipe(x, (int) (h * .76), x, (int) (h * .2), steps);
         SystemClock.sleep(140);
+    }
+
+    // A slow emulator can drop one quick swipe. A blocked page would drop all three.
+    private void swipeChangesPage(int steps, String message) {
+        int page = DemoState.page.get();
+        for (int i = 0; i < 3 && DemoState.page.get() == page; i++) {
+            swipeUp(steps);
+            SystemClock.sleep(900);
+        }
+        assertNotEquals(message, page, DemoState.page.get());
     }
 
     private void swipeDown(int steps) {
