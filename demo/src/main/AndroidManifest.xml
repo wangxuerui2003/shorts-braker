@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <package android:name="io.github.wangxuerui2003.shortsbraker" />
+    </queries>
+    <application
+        android:label="Demo Feed"
+        android:theme="@style/DemoFeed"
+        android:enableOnBackInvokedCallback="true"
+        android:allowBackup="false">
+        <activity android:name=".DemoActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

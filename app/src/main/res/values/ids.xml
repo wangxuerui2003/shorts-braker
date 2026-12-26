@@ -1,0 +1,14 @@
+<resources>
+    <item name="lesson_step" type="id" />
+    <item name="lesson_text" type="id" />
+    <item name="lesson_note" type="id" />
+    <item name="lesson_primary" type="id" />
+    <item name="lesson_secondary" type="id" />
+    <item name="lesson_close" type="id" />
+    <item name="main_teach" type="id" />
+    <item name="main_import" type="id" />
+    <item name="picker_search" type="id" />
+    <item name="picker_list" type="id" />
+    <item name="picker_row" type="id" />
+    <item name="rule_row" type="id" />
+</resources>

@@ -2,8 +2,10 @@ package io.github.wangxuerui2003.shortsbraker;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.provider.Settings;
 import android.util.AtomicFile;
-import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -11,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 /** Shared on the main thread by the activity and service in one process. */
 @SuppressLint("StaticFieldLeak")
@@ -60,36 +63,109 @@ final class RuleStore {
             Arrays.sort(files);
             for (File file : files) {
                 try {
-                    user.add(RuleJson.parse(new String(java.nio.file.Files.readAllBytes(file.toPath()),
-                            StandardCharsets.UTF_8)));
+                    user.add(RuleJson.parse(new String(new AtomicFile(file).readFully(), StandardCharsets.UTF_8)));
                 } catch (IOException | RuleException | SecurityException e) {
-                    Log.d("ShortsBraker", "skipping broken user rule " + file.getName(), e);
+                    BrakeService.trace("skipping broken user rule " + file.getName());
                 }
             }
         }
         return new Rulebook(builtIn, user);
     }
 
-    void save(AppRule rule) throws IOException {
+    void save(AppRule rule, Evidence evidence) throws IOException {
+        if (evidence != null && !rule.pkg().equals(evidence.pkg()))
+            throw new IllegalArgumentException("Evidence package differs from the rule package");
+        try {
+            RuleJson.read(RuleJson.write(rule));
+        } catch (RuleException e) {
+            throw new IllegalStateException("Cannot write a loadable rule", e);
+        }
         File dir = new File(context.getFilesDir(), "rules");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create rules directory");
-        AtomicFile file = new AtomicFile(new File(dir, rule.pkg() + ".json"));
-        var output = file.startWrite();
-        try {
-            output.write(RuleJson.write(rule).toString(2).getBytes(StandardCharsets.UTF_8));
-            file.finishWrite(output);
-        } catch (JSONException e) {
-            file.failWrite(output);
-            throw new IllegalStateException("Cannot write a valid rule", e);
-        } catch (IOException | RuntimeException e) {
-            file.failWrite(output);
-            throw e;
-        }
+        write(new File(dir, rule.pkg() + ".json"), RuleJson.write(rule));
+        if (evidence == null) deleteEvidence(rule.pkg());
+        else writeEvidence(evidence);
         rules = null;
     }
 
     void delete(String pkg) {
-        new File(new File(context.getFilesDir(), "rules"), pkg + ".json").delete();
+        new AtomicFile(file("rules", pkg)).delete();
+        deleteEvidence(pkg);
         rules = null;
+    }
+
+    private void writeEvidence(Evidence evidence) throws IOException {
+        File dir = new File(context.getFilesDir(), "evidence");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create evidence directory");
+        try {
+            write(new File(dir, evidence.pkg() + ".json"), ExportJson.writeEvidence(evidence));
+        } catch (JSONException e) {
+            throw new IllegalStateException("Cannot write valid evidence", e);
+        }
+    }
+
+    Evidence evidence(String pkg) {
+        try {
+            JSONObject object = new JSONObject(new String(new AtomicFile(file("evidence", pkg)).readFully(),
+                    StandardCharsets.UTF_8));
+            return ExportJson.readEvidence(object);
+        } catch (IOException | RuleException | JSONException | SecurityException e) {
+            return null;
+        }
+    }
+
+    private void deleteEvidence(String pkg) {
+        new AtomicFile(file("evidence", pkg)).delete();
+    }
+
+    void saveFailedLesson(Evidence evidence) throws IOException {
+        write(new File(context.getFilesDir(), "failed-lesson.json"), ExportJson.write(null, evidence));
+    }
+
+    Evidence failedLesson() {
+        try {
+            JSONObject object = new JSONObject(new String(
+                    new AtomicFile(new File(context.getFilesDir(), "failed-lesson.json")).readFully(),
+                    StandardCharsets.UTF_8));
+            return ExportJson.readEvidence(object.getJSONObject("evidence"));
+        } catch (IOException | RuleException | JSONException | SecurityException e) {
+            return null;
+        }
+    }
+
+    void deleteFailedLesson() {
+        new AtomicFile(new File(context.getFilesDir(), "failed-lesson.json")).delete();
+    }
+
+    boolean allowed(String pkg) {
+        if (pkg == null || pkg.equals(context.getPackageName()) || pkg.equals("android")
+                || pkg.equals("com.android.systemui") || pkg.equals("com.android.settings")) return false;
+        PackageManager pm = context.getPackageManager();
+        for (Intent intent : new Intent[] {
+                new Intent(Settings.ACTION_SETTINGS),
+                new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)}) {
+            var resolved = intent.resolveActivity(pm);
+            if (resolved != null && pkg.equals(resolved.getPackageName())) return false;
+        }
+        return true;
+    }
+
+    private File file(String folder, String pkg) {
+        return new File(new File(context.getFilesDir(), folder), pkg + ".json");
+    }
+
+    private void write(File target, JSONObject json) throws IOException {
+        AtomicFile file = new AtomicFile(target);
+        var output = file.startWrite();
+        try {
+            output.write(json.toString(2).getBytes(StandardCharsets.UTF_8));
+            file.finishWrite(output);
+        } catch (JSONException e) {
+            file.failWrite(output);
+            throw new IllegalStateException("Cannot write valid JSON", e);
+        } catch (IOException | RuntimeException e) {
+            file.failWrite(output);
+            throw e;
+        }
     }
 }

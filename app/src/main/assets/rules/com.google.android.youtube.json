@@ -12,7 +12,6 @@
   ],
   "players": [
     {
-      "activities": [],
       "pager": "reel_recycler",
       "required": [
         "reel_watch_fragment_root",

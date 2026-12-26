@@ -12,7 +12,7 @@ record AppRule(String pkg, Map<String, String> name, Map<String, String> scope,
     private static final Pattern PACKAGE = Pattern.compile("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+");
 
     AppRule {
-        if (pkg == null || !PACKAGE.matcher(pkg).matches())
+        if (!validPackage(pkg))
             throw new IllegalArgumentException("Invalid package name");
         if (players == null || players.isEmpty() || players.size() > 16)
             throw new IllegalArgumentException("An app rule needs between 1 and 16 players");
@@ -20,6 +20,10 @@ record AppRule(String pkg, Map<String, String> name, Map<String, String> scope,
         scope = immutableMap(scope);
         testedVersions = testedVersions == null ? List.of() : List.copyOf(testedVersions);
         players = Collections.unmodifiableList(new ArrayList<>(players));
+    }
+
+    static boolean validPackage(String pkg) {
+        return pkg != null && PACKAGE.matcher(pkg).matches();
     }
 
     private static Map<String, String> immutableMap(Map<String, String> input) {
@@ -32,9 +36,14 @@ record AppRule(String pkg, Map<String, String> name, Map<String, String> scope,
         return false;
     }
 
-    boolean opens(String activity) {
+    Player opening(String activity) {
         for (Player player : players)
-            if (player.openingActivity() != null && player.openingActivity().equals(activity)) return true;
+            if (player.openingActivity() != null && player.openingActivity().equals(activity)) return player;
+        return null;
+    }
+
+    boolean lists(String activity) {
+        for (Player player : players) if (player.activities().contains(activity)) return true;
         return false;
     }
 

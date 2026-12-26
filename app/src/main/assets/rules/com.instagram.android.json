@@ -12,7 +12,6 @@
   ],
   "players": [
     {
-      "activities": [],
       "pager": "clips_viewer_view_pager",
       "required": [
         "clips_media_component",

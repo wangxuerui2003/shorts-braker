@@ -25,6 +25,7 @@ final class Shield extends FrameLayout {
     private int generation;
     private boolean replaying;
     private long suppressBefore;
+    private Runnable dispatchReplay;
     private final Runnable timeout = () -> finish(generation);
 
     static WindowManager.LayoutParams params() {
@@ -134,7 +135,7 @@ final class Shield extends FrameLayout {
                 .addStroke(new GestureDescription.StrokeDescription(path, 0, drag ? 230 : 40))
                 .build();
         region(true);
-        postDelayed(() -> {
+        dispatchReplay = () -> {
             if (token != generation || !isAttachedToWindow()) return;
             if (!service.canReplay(this, down, drag)) { BrakeService.trace("page changed"); finish(token); return; }
             suppressBefore = SystemClock.uptimeMillis() + (drag ? 260 : 65);
@@ -143,8 +144,17 @@ final class Shield extends FrameLayout {
                 @Override public void onCancelled(GestureDescription g) { BrakeService.trace("cancelled"); finish(token); }
             }, null);
             if (!sent) finish(token);
-        }, 60);
+        };
         postDelayed(timeout, 550);
+    }
+
+    @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        Runnable dispatch = dispatchReplay;
+        if (dispatch != null) {
+            dispatchReplay = null;
+            postDelayed(dispatch, 60);
+        }
     }
 
     private void finish(int token) {

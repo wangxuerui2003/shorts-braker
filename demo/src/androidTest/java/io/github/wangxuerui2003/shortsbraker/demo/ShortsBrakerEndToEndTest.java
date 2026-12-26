@@ -1,0 +1,465 @@
+package io.github.wangxuerui2003.shortsbraker.demo;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.app.UiAutomation;
+import android.content.Intent;
+import android.os.SystemClock;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.test.uiautomator.By;
+import androidx.test.uiautomator.Configurator;
+import androidx.test.uiautomator.UiDevice;
+import androidx.test.uiautomator.UiObject2;
+import androidx.test.uiautomator.Until;
+import java.io.IOException;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.FixMethodOrder;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.MethodSorters;
+
+@RunWith(AndroidJUnit4.class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+public final class ShortsBrakerEndToEndTest {
+    private static final String APP = "io.github.wangxuerui2003.shortsbraker";
+    private static final String DEMO = "io.github.wangxuerui2003.shortsbraker.demo";
+    private static final String COMPONENT = APP + "/" + APP + ".BrakeService";
+    private static boolean flags;
+    private UiDevice device;
+    private String servicesBefore, enabledBefore;
+
+    @Before public void setUp() throws Exception {
+        if (!flags) {
+            Configurator.getInstance().setUiAutomationFlags(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
+            flags = true;
+        }
+        device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+        device.wakeUp();
+        servicesBefore = shell("settings get secure enabled_accessibility_services");
+        enabledBefore = shell("settings get secure accessibility_enabled");
+        shell("pm clear " + APP);
+        shell("settings put secure enabled_accessibility_services ''");
+        shell("settings put secure accessibility_enabled 0");
+        SystemClock.sleep(500);
+        long processEnd = SystemClock.uptimeMillis() + 6000;
+        long startAgain = 0;
+        while (SystemClock.uptimeMillis() < processEnd) {
+            if (!shell("pidof " + APP).isEmpty()) break;
+            if (SystemClock.uptimeMillis() >= startAgain) {
+                shell("am start -n " + APP + "/.MainActivity");
+                startAgain = SystemClock.uptimeMillis() + 1500;
+            }
+            SystemClock.sleep(200);
+        }
+        boolean connected = false;
+        long end = SystemClock.uptimeMillis() + 15000;
+        long retry = 0;
+        while (SystemClock.uptimeMillis() < end) {
+            if (shell("dumpsys accessibility").contains("Bound services:{Service[label=Shorts Braker")) {
+                connected = true;
+                break;
+            }
+            if (SystemClock.uptimeMillis() >= retry) {
+                if (shell("pidof " + APP).isEmpty()) shell("am start -n " + APP + "/.MainActivity");
+                shell("settings put secure enabled_accessibility_services ''");
+                shell("settings put secure accessibility_enabled 0");
+                SystemClock.sleep(150);
+                shell("settings put secure enabled_accessibility_services " + COMPONENT);
+                shell("settings put secure accessibility_enabled 1");
+                retry = SystemClock.uptimeMillis() + 2500;
+            }
+            SystemClock.sleep(250);
+        }
+        assertTrue("Shorts Braker service did not connect", connected);
+        resetDemoState();
+        launch(DEMO);
+    }
+
+    @After public void tearDown() throws Exception {
+        shell("settings put secure enabled_accessibility_services " +
+                (servicesBefore == null || servicesBefore.equals("null") ? "''" : servicesBefore));
+        shell("settings put secure accessibility_enabled " +
+                (enabledBefore == null || enabledBefore.equals("null") ? "0" : enabledBefore));
+    }
+
+    @Test public void t01_controlSwipeChangesPageWithoutRule() {
+        assertSystemAppsAreNotPickable();
+        launch(DEMO);
+        openFeed();
+        int page = DemoState.page.get();
+        swipeUp(35);
+        waitFor(() -> DemoState.page.get() != page, 2500, "control swipe did not change the page");
+        assertNotEquals(page, DemoState.page.get());
+    }
+
+    @Test public void t02_lessonBlocksSwipesButKeepsControls() {
+        teachLesson(true);
+        openFeed();
+        int page = DemoState.page.get();
+        for (int i = 0; i < 4; i++) swipeUp(18);
+        for (int i = 0; i < 2; i++) swipeDown(10);
+        for (int i = 0; i < 3; i++) swipeSlanted(12);
+        edgeSwipe();
+        seekSwipe(false);
+        seekVerticalSwipe();
+        seekVerticalSwipe();
+        edgeSwipe();
+        SystemClock.sleep(1000);
+        assertEquals(page, DemoState.page.get());
+
+        tapCenter();
+        waitFor(() -> DemoState.paused.get(), 1600, "tap did not pause");
+        assertTrue(DemoState.paused.get());
+        int before = DemoState.progress.get();
+        seekSwipe(true);
+        waitFor(() -> DemoState.progress.get() != before, 1600, "seek drag did not change progress");
+        assertNotEquals(before, DemoState.progress.get());
+
+        clickRes(DEMO, "comment_button");
+        waitFor(() -> DemoState.commentsOpen.get(), 1600, "comments did not open");
+        assertTrue(DemoState.commentsOpen.get());
+        int offset = DemoState.commentScroll.get();
+        commentSwipe();
+        waitFor(() -> DemoState.commentScroll.get() > offset, 1600, "comments did not scroll");
+        clickRes(DEMO, "close_comments");
+        waitFor(() -> !DemoState.commentsOpen.get(), 1600, "comments did not close");
+        SystemClock.sleep(700);
+        swipeUp(14);
+        SystemClock.sleep(500);
+        assertEquals(page, DemoState.page.get());
+
+        device.pressBack();
+        waitFor(() -> !DemoState.feedOpen.get(), 1600, "feed did not close");
+        int home = DemoState.homeScroll.get();
+        homeSwipe();
+        waitFor(() -> DemoState.homeScroll.get() > home, 1600, "home did not scroll");
+    }
+
+    @Test public void t03_deletingRuleLetsSwipesThroughAgain() {
+        teachLesson(true);
+        launch(APP);
+        clickText("Demo Feed");
+        clickText("Delete");
+        clickText("DELETE");
+        launch(DEMO);
+        openFeed();
+        int page = DemoState.page.get();
+        swipeUp(18);
+        waitFor(() -> DemoState.page.get() != page, 2500, "swipe stayed blocked after delete");
+        assertNotEquals(page, DemoState.page.get());
+    }
+
+    @Test public void t04_allHomeCapturesFailAndSaveNoRule() throws Exception {
+        startLessonFromPicker();
+        for (int i = 0; i < 4; i++) {
+            clickRes(APP, "lesson_primary");
+            SystemClock.sleep(450);
+        }
+        clickRes(APP, "lesson_secondary");
+        SystemClock.sleep(700);
+        assertNotNull("failure card primary button missing", waitRes(APP, "lesson_primary", 5000));
+        assertNotNull("Try again is missing", device.findObject(By.text("Try again")));
+        String rules = shell("run-as " + APP + " ls files/rules 2>&1");
+        assertFalse("a rule was saved: " + rules, rules.contains(DEMO));
+        clickRes(APP, "lesson_close");
+        SystemClock.sleep(400);
+        openFeed();
+        int page = DemoState.page.get();
+        swipeUp(18);
+        waitFor(() -> DemoState.page.get() != page, 2500, "swipe was blocked although no rule was saved");
+        assertNotEquals(page, DemoState.page.get());
+    }
+
+    @Test public void t05_captureInWrongAppRecordsNothing() {
+        startLessonFromPicker();
+        launch(APP);
+        clickRes(APP, "lesson_primary");
+        assertNotNull("wrong-app note missing", waitRes(APP, "lesson_note", 1500));
+        UiObject2 step = waitRes(APP, "lesson_step", 1500);
+        assertNotNull(step);
+        assertEquals("1 / 4", step.getText());
+        launch(DEMO);
+        openFeed();
+        clickRes(APP, "lesson_primary");
+        waitFor(() -> device.findObject(By.res(APP, "lesson_note")) == null, 1500,
+                "wrong-app note did not disappear");
+        step = waitRes(APP, "lesson_step", 1500);
+        assertNotNull(step);
+        assertEquals("2 / 4", step.getText());
+        clickRes(APP, "lesson_close");
+    }
+
+    @Test public void t06_wrongFirstCaptureOffersStartOver() {
+        startLessonFromPicker();
+        capture();
+        openFeed();
+        capture();
+        UiObject2 startOver = device.wait(Until.findObject(By.text("Start over")), 5000);
+        assertNotNull("Start over did not appear", startOver);
+        startOver.click();
+        SystemClock.sleep(400);
+        UiObject2 step = waitRes(APP, "lesson_step", 1500);
+        assertNotNull(step);
+        assertEquals("1 / 4", step.getText());
+        finishLessonFromCurrentPosition(true);
+        openFeed();
+        int page = DemoState.page.get();
+        swipeUp(18);
+        SystemClock.sleep(500);
+        assertEquals(page, DemoState.page.get());
+    }
+
+    @Test public void t07_rotationKeepsLessonCardAndStep() throws Exception {
+        startLessonFromPicker();
+        try {
+            device.setOrientationLeft();
+            SystemClock.sleep(900);
+            UiObject2 step = waitRes(APP, "lesson_step", 3000);
+            assertNotNull("card vanished after rotating left", step);
+            assertEquals("1 / 4", step.getText());
+            device.setOrientationNatural();
+            SystemClock.sleep(900);
+            step = waitRes(APP, "lesson_step", 3000);
+            assertNotNull("card vanished after rotating back", step);
+            assertEquals("1 / 4", step.getText());
+        } finally {
+            device.setOrientationNatural();
+        }
+        clickRes(APP, "lesson_close");
+    }
+
+    private void assertSystemAppsAreNotPickable() {
+        launch(APP);
+        clickRes(APP, "main_teach");
+        UiObject2 search = waitRes(APP, "picker_search", 5000);
+        assertNotNull(search);
+        search.setText("com.android.settings");
+        waitFor(() -> device.findObjects(By.res(APP, "picker_row")).isEmpty(), 1500,
+                "Settings appeared in the app picker");
+        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        var resolved = InstrumentationRegistry.getInstrumentation().getTargetContext()
+                .getPackageManager().resolveActivity(home, 0);
+        assertNotNull(resolved);
+        search.setText(resolved.activityInfo.packageName);
+        waitFor(() -> device.findObjects(By.res(APP, "picker_row")).isEmpty(), 1500,
+                "launcher appeared in the app picker");
+        device.pressBack();
+        SystemClock.sleep(300);
+    }
+
+    private void teachLesson(boolean comments) {
+        startLessonFromPicker();
+        finishLessonFromCurrentPosition(comments);
+    }
+
+    private void finishLessonFromCurrentPosition(boolean comments) {
+        openFeed();
+        captureToStep("2 / 4");
+        int beforeSwipe = DemoState.page.get();
+        swipeUp(35);
+        waitFor(() -> DemoState.page.get() != beforeSwipe, 3000, "swipe to the next video did not happen");
+        tapCenter();
+        SystemClock.sleep(350);
+        captureToStep("3 / 4");
+        if (comments) {
+            clickRes(DEMO, "comment_button");
+            waitFor(() -> DemoState.commentsOpen.get(), 2000, "comments did not open for capture");
+            captureToStep("4 / 4");
+        } else clickRes(APP, "lesson_secondary");
+        device.pressBack();
+        SystemClock.sleep(250);
+        device.pressBack();
+        waitFor(() -> !DemoState.feedOpen.get(), 2000, "feed did not close for normal-page capture");
+        capture();
+        waitFor(() -> {
+            UiObject2 primary = device.findObject(By.res(APP, "lesson_primary"));
+            return primary != null && "Add this page too".equals(primary.getText());
+        }, 2000, "normal-page capture was not recorded");
+        clickRes(APP, "lesson_secondary");
+        SystemClock.sleep(800);
+        clickRes(APP, "lesson_primary");
+        SystemClock.sleep(500);
+    }
+
+    private void startLessonFromPicker() {
+        launch(APP);
+        clickRes(APP, "main_teach");
+        UiObject2 search = waitRes(APP, "picker_search", 5000);
+        assertNotNull(search);
+        search.setText("Demo Feed");
+        SystemClock.sleep(300);
+        UiObject2 row = device.wait(Until.findObject(By.clazz("android.widget.TextView").text("Demo Feed")), 7000);
+        assertNotNull(row);
+        row.click();
+        device.wait(Until.hasObject(By.pkg(DEMO)), 5000);
+        waitFor(() -> !keyboardShown(), 3000, "keyboard stayed open over the demo");
+        moveCardDown();
+    }
+
+    private void moveCardDown() {
+        UiObject2 text = waitRes(APP, "lesson_text", 5000);
+        assertNotNull(text);
+        android.graphics.Rect bounds = text.getVisibleBounds();
+        int x = bounds.centerX();
+        int y = Math.max(1, bounds.top - 4);
+        device.swipe(x, y, x, Math.min(device.getDisplayHeight() - 20, y + 520), 10);
+        SystemClock.sleep(250);
+    }
+
+
+    private void captureToStep(String expected) {
+        clickRes(APP, "lesson_primary");
+        waitFor(() -> {
+            UiObject2 step = device.findObject(By.res(APP, "lesson_step"));
+            return step != null && expected.equals(step.getText());
+        }, 2500, "capture did not reach step " + expected);
+    }
+
+    private void capture() {
+        clickRes(APP, "lesson_primary");
+        SystemClock.sleep(350);
+    }
+
+    private void openFeed() {
+        if (!DemoState.feedOpen.get()) clickRes(DEMO, "open_feed");
+        waitFor(() -> DemoState.feedOpen.get(), 2000, "feed did not open");
+        assertNotNull(waitRes(DEMO, "video_title", 3000));
+        SystemClock.sleep(250);
+    }
+
+    private void launch(String pkg) {
+        Intent intent = InstrumentationRegistry.getInstrumentation().getTargetContext()
+                .getPackageManager().getLaunchIntentForPackage(pkg);
+        assertNotNull(intent);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        InstrumentationRegistry.getInstrumentation().getTargetContext().startActivity(intent);
+        device.wait(Until.hasObject(By.pkg(pkg)), 5000);
+        SystemClock.sleep(300);
+    }
+
+    private UiObject2 waitRes(String pkg, String id, long timeout) {
+        device.wait(Until.hasObject(By.res(pkg, id)), timeout);
+        return device.findObject(By.res(pkg, id));
+    }
+
+    private void clickRes(String pkg, String id) {
+        UiObject2 object = waitRes(pkg, id, 5000);
+        assertNotNull(pkg + ":id/" + id, object);
+        object.click();
+    }
+
+    private void clickText(String text) {
+        UiObject2 object = device.wait(Until.findObject(By.text(text)), 5000);
+        assertNotNull(text, object);
+        object.click();
+    }
+
+    private void tapCenter() {
+        device.click(device.getDisplayWidth() / 2, device.getDisplayHeight() / 2);
+        SystemClock.sleep(120);
+    }
+
+    private void swipeUp(int steps) {
+        int x = device.getDisplayWidth() / 2, h = device.getDisplayHeight();
+        device.swipe(x, (int) (h * .76), x, (int) (h * .2), steps);
+        SystemClock.sleep(140);
+    }
+
+    private void swipeDown(int steps) {
+        int x = device.getDisplayWidth() / 2, h = device.getDisplayHeight();
+        device.swipe(x, (int) (h * .3), x, (int) (h * .72), steps);
+        SystemClock.sleep(140);
+    }
+
+    private void swipeSlanted(int steps) {
+        int w = device.getDisplayWidth(), h = device.getDisplayHeight();
+        device.swipe((int) (w * .75), (int) (h * .74), (int) (w * .32), (int) (h * .3), steps);
+        SystemClock.sleep(140);
+    }
+
+    private void edgeSwipe() {
+        int h = device.getDisplayHeight();
+        device.swipe(4, (int) (h * .72), 4, (int) (h * .28), 14);
+        SystemClock.sleep(140);
+    }
+
+    private void seekSwipe(boolean drag) {
+        UiObject2 bar = waitRes(DEMO, "seek_bar", 3000);
+        assertNotNull(bar);
+        android.graphics.Rect bounds = bar.getVisibleBounds();
+        int y = bounds.centerY();
+        device.swipe((int) (bounds.left + bounds.width() * .25), y,
+                (int) (bounds.left + bounds.width() * .75), y, drag ? 18 : 8);
+        SystemClock.sleep(140);
+    }
+
+    private void homeSwipe() {
+        UiObject2 list = waitRes(DEMO, "home_list", 3000);
+        assertNotNull(list);
+        android.graphics.Rect bounds = list.getVisibleBounds();
+        int x = bounds.centerX();
+        device.swipe(x, (int) (bounds.top + bounds.height() * .78), x,
+                (int) (bounds.top + bounds.height() * .25), 28);
+        SystemClock.sleep(160);
+    }
+
+    private void commentSwipe() {
+        UiObject2 list = waitRes(DEMO, "comment_list", 3000);
+        assertNotNull(list);
+        android.graphics.Rect bounds = list.getVisibleBounds();
+        int x = bounds.centerX();
+        device.swipe(x, (int) (bounds.top + bounds.height() * .75), x,
+                (int) (bounds.top + bounds.height() * .25), 14);
+        SystemClock.sleep(140);
+    }
+
+    private void seekVerticalSwipe() {
+        UiObject2 bar = waitRes(DEMO, "seek_bar", 3000);
+        assertNotNull(bar);
+        android.graphics.Rect bounds = bar.getVisibleBounds();
+        int x = bounds.centerX(), y = bounds.centerY();
+        device.swipe(x, y, x, Math.max(1, y - 520), 12);
+        SystemClock.sleep(140);
+    }
+
+
+    private boolean keyboardShown() {
+        try {
+            return shell("dumpsys input_method").contains("mInputShown=true");
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private void waitFor(Check check, long timeout, String message) {
+        long end = SystemClock.uptimeMillis() + timeout;
+        while (SystemClock.uptimeMillis() < end) {
+            if (check.ok()) return;
+            SystemClock.sleep(100);
+        }
+        org.junit.Assert.fail(message);
+    }
+
+    private interface Check { boolean ok(); }
+
+    private String shell(String command) throws IOException {
+        return device.executeShellCommand(command).trim();
+    }
+
+    private void resetDemoState() {
+        DemoState.page.set(0);
+        DemoState.progress.set(0);
+        DemoState.homeScroll.set(0);
+        DemoState.commentScroll.set(0);
+        DemoState.paused.set(false);
+        DemoState.commentsOpen.set(false);
+        DemoState.feedOpen.set(false);
+    }
+}

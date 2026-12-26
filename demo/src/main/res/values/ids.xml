@@ -1,0 +1,14 @@
+<resources>
+    <item name="home_list" type="id" />
+    <item name="open_feed" type="id" />
+    <item name="feed_pager" type="id" />
+    <item name="video_surface" type="id" />
+    <item name="pause_icon" type="id" />
+    <item name="video_title" type="id" />
+    <item name="like_button" type="id" />
+    <item name="comment_button" type="id" />
+    <item name="seek_bar" type="id" />
+    <item name="comment_panel" type="id" />
+    <item name="comment_list" type="id" />
+    <item name="close_comments" type="id" />
+</resources>

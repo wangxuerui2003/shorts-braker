@@ -13,6 +13,7 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityWindowInfo;
+import java.util.LinkedHashSet;
 
 /** Only a focused, positively recognized player may own a touch overlay. */
 public final class BrakeService extends AccessibilityService {
@@ -26,6 +27,7 @@ public final class BrakeService extends AccessibilityService {
     private int retries;
     private long openingUntil;
     private boolean active;
+    private LessonRunner lessons;
     private final Runnable verifyOpening = this::inspect;
     private static BrakeService live;
 
@@ -38,6 +40,7 @@ public final class BrakeService extends AccessibilityService {
         wm = getSystemService(WindowManager.class);
         store = RuleStore.get(this);
         rulebook = store.rules();
+        lessons = new LessonRunner(this, wm);
         subscribe();
         setCacheEnabled(false);
         active = true;
@@ -46,9 +49,11 @@ public final class BrakeService extends AccessibilityService {
         refresh();
     }
 
-    private void subscribe() {
+    void subscribe() {
         var info = getServiceInfo();
-        info.packageNames = rulebook.packages().toArray(String[]::new);
+        var packages = new LinkedHashSet<>(rulebook.packages());
+        if (lessons != null && lessons.lesson() != null) packages.add(lessons.lesson().pkg());
+        info.packageNames = packages.toArray(String[]::new);
         setServiceInfo(info);
     }
 
@@ -64,18 +69,22 @@ public final class BrakeService extends AccessibilityService {
 
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {
         if (!active) return;
+        if (lessons != null && lessons.teaching()) {
+            lessons.onEvent(event);
+            return;
+        }
         var rule = rulebook.find(event.getPackageName());
         if (rule == null) return;
         int type = event.getEventType();
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             CharSequence name = event.getClassName();
-            if (name != null && opening(rule, name) != null && !session.owns(rule, event.getWindowId())) {
+            if (name != null && rule.opening(name.toString()) != null && !session.owns(rule, event.getWindowId())) {
                 session.enter(rule, event.getWindowId(), name.toString());
                 openingUntil = SystemClock.uptimeMillis() + 750;
                 main.removeCallbacks(verifyOpening);
                 main.postDelayed(verifyOpening, 760);
                 trace("player opening");
-            } else if (name != null && (listsActivity(rule, name.toString())
+            } else if (name != null && (rule.lists(name.toString())
                     || name.toString().startsWith(rule.pkg() + "."))) {
                 session.enter(rule, event.getWindowId(), name.toString());
             }
@@ -95,14 +104,19 @@ public final class BrakeService extends AccessibilityService {
         }
     }
 
-    private static boolean listsActivity(AppRule rule, String activity) {
-        for (Player player : rule.players()) if (player.activities().contains(activity)) return true;
-        return false;
+    void startLesson(Lesson next) {
+        lessons.start(next);
     }
 
-    private static Player opening(AppRule rule, CharSequence activity) {
-        for (Player player : rule.players())
-            if (player.openingActivity() != null && player.openingActivity().contentEquals(activity)) return player;
+    RuleStore store() { return store; }
+    Rulebook rulebook() { return rulebook; }
+    void resetSession() { session.reset(); }
+
+    AccessibilityNodeInfo focusedApplicationRoot() {
+        for (AccessibilityWindowInfo window : getWindows()) {
+            if (window.isFocused() && window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION)
+                return window.getRoot();
+        }
         return null;
     }
 
@@ -149,7 +163,7 @@ public final class BrakeService extends AccessibilityService {
     }
 
     private final Runnable inspectLater = this::inspect;
-    private void refresh() {
+    void refresh() {
         retries = 3;
         inspect();
     }
@@ -188,7 +202,7 @@ public final class BrakeService extends AccessibilityService {
 
     private void inspect() {
         main.removeCallbacks(inspectLater);
-        if (!active) return;
+        if (!active || (lessons != null && lessons.teaching())) return;
         var root = getRootInActiveWindow();
         PlayerWindow player = current(root);
         if (player != null) openingUntil = 0;
@@ -198,7 +212,7 @@ public final class BrakeService extends AccessibilityService {
             var rule = rulebook.find(root.getPackageName());
             var rect = wm.getCurrentWindowMetrics().getBounds();
             String activity = rule == null ? null : session.activity(rule, root.getWindowId());
-            Player opening = rule == null || activity == null ? null : opening(rule, activity);
+            Player opening = rule == null || activity == null ? null : rule.opening(activity);
             if (opening != null && rect.height() > rect.width() && focused(root.getWindowId())) {
                 player = new PlayerWindow(rule, opening, root.getWindowId(), Box.EMPTY, Box.EMPTY);
             }
@@ -221,6 +235,7 @@ public final class BrakeService extends AccessibilityService {
         try {
             wm.addView(view, Shield.params());
             shield = view;
+            if (lessons != null) lessons.shieldAttached();
             main.postDelayed(checkFocus, 120);
             trace("guard on");
         } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException ignored) {
@@ -240,7 +255,7 @@ public final class BrakeService extends AccessibilityService {
         return !owner.player.samePage(current(root)) || PlayerReader.consumeTap(owner.player, root, x, y);
     }
 
-    private void hide() {
+    void hide() {
         main.removeCallbacks(checkFocus);
         if (shield == null) return;
         Shield old = shield;
@@ -263,16 +278,26 @@ public final class BrakeService extends AccessibilityService {
         session.reset();
         hide();
     }
+
     @Override public boolean onUnbind(Intent intent) {
-        active = false;
-        if (live == this) live = null;
-        onInterrupt();
+        shutdown();
         return super.onUnbind(intent);
     }
+
     @Override public void onDestroy() {
+        shutdown();
+        super.onDestroy();
+    }
+
+    private void shutdown() {
         active = false;
         if (live == this) live = null;
-        onInterrupt();
-        super.onDestroy();
+        main.removeCallbacksAndMessages(null);
+        openingUntil = 0;
+        retries = 0;
+        commentList = null;
+        if (lessons != null) lessons.shutdown();
+        session.reset();
+        hide();
     }
 }

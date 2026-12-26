@@ -44,7 +44,6 @@ public final class RuleJsonTest {
         reject(rule, "schema");
     }
 
-
     @Test public void missingSchema() throws Exception {
         JSONObject rule = valid();
         rule.remove("schema");

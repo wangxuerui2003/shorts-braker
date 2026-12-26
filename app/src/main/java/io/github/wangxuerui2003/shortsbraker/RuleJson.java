@@ -1,6 +1,7 @@
 package io.github.wangxuerui2003.shortsbraker;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,10 @@ final class RuleJson {
     private static final Set<String> FEED_KEYS = Set.of("panelClass", "seekPosition");
 
     private RuleJson() {}
+
+    static boolean validId(String id) {
+        return id != null && ID.matcher(id).matches();
+    }
 
     static AppRule parse(String json) throws RuleException {
         try {
@@ -226,7 +231,7 @@ final class RuleJson {
 
     private static JSONArray sortedArray(Set<String> values) {
         List<String> sorted = new ArrayList<>(values);
-        java.util.Collections.sort(sorted);
+        Collections.sort(sorted);
         return new JSONArray(sorted);
     }
 }
