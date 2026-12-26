@@ -1,0 +1,12 @@
+android.widget.FrameLayout - 0,0,1220,2712 1220x2712
+ androidx.compose.ui.platform.ComposeView - 0,0,1220,2712 1220x2712
+  android.view.View - 0,0,1220,2712 0x0
+   android.view.View - 0,0,1220,2712 0x0
+    android.view.View - 0,0,1220,2712 0x0
+     android.view.View - 0,0,1220,2712 0x0
+      android.view.View VideoTab 0,0,1220,2712 0x0
+       android.view.View - 0,0,1220,2712 0x0 scroll rows=14 columns=1
+        android.view.View - 0,0,1220,2436 0x0
+         androidx.compose.ui.viewinterop.a0 - 0,0,1220,2436 1220x2436 hidden
+     android.view.View - 0,140,1220,284 0x0
+      android.view.View - 538,140,682,284 0x0

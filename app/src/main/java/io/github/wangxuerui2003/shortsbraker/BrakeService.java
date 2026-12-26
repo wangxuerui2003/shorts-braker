@@ -30,6 +30,7 @@ public final class BrakeService extends AccessibilityService {
     private LessonRunner lessons;
     private final Runnable verifyOpening = this::inspect;
     private static BrakeService live;
+    private static int ownScreens;
 
     static BrakeService live() { return live; }
     static void trace(String event) {
@@ -41,6 +42,7 @@ public final class BrakeService extends AccessibilityService {
         store = RuleStore.get(this);
         rulebook = store.rules();
         lessons = new LessonRunner(this, wm);
+        lessons.ownScreens(ownScreens);
         subscribe();
         setCacheEnabled(false);
         active = true;
@@ -106,6 +108,11 @@ public final class BrakeService extends AccessibilityService {
 
     void startLesson(Lesson next) {
         lessons.start(next);
+    }
+
+    static void ownScreen(boolean resumed) {
+        ownScreens = Math.max(0, ownScreens + (resumed ? 1 : -1));
+        if (live != null && live.lessons != null) live.lessons.ownScreens(ownScreens);
     }
 
     RuleStore store() { return store; }
@@ -183,7 +190,7 @@ public final class BrakeService extends AccessibilityService {
     private PlayerWindow current(AccessibilityNodeInfo root) {
         if (root == null || !focused(root.getWindowId())) return null;
         var bounds = wm.getCurrentWindowMetrics().getBounds();
-        return PlayerReader.read(root, session, bounds.width(), bounds.height(), rulebook);
+        return PlayerReader.read(root, session, bounds.width(), bounds.height(), rulebook, this);
     }
 
     private final Runnable checkFocus = new Runnable() {

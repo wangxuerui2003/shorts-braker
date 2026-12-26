@@ -11,6 +11,7 @@ public final class DemoState {
     public static final AtomicBoolean paused = new AtomicBoolean();
     public static final AtomicBoolean commentsOpen = new AtomicBoolean();
     public static final AtomicBoolean feedOpen = new AtomicBoolean();
+    public static final AtomicBoolean nameless = new AtomicBoolean();
 
     private DemoState() {}
 }

@@ -1,0 +1,45 @@
+android.widget.FrameLayout - 0,0,1220,2712 1220x2712
+ androidx.compose.ui.platform.ComposeView - 0,0,1220,2712 1220x2712
+  android.view.View - 0,0,1220,2712 0x0
+   android.view.View - 0,0,1220,2712 0x0
+    android.view.View - 0,0,1220,2712 0x0
+     android.view.View - 0,0,1220,2712 0x0
+      android.view.View PostDetail 0,0,1220,2712 0x0
+       android.view.View - 0,0,1220,2712 0x0 scroll rows=28 columns=1
+        android.view.View - 0,242,108,386 0x0 hidden
+        android.view.View - 36,320,938,464 0x0 click
+        android.view.View - 962,320,1088,464 0x0 click
+         android.widget.TextView - 998,362,1088,422 0x0
+         android.widget.Button - 962,350,1124,434 0x0
+        android.widget.ImageView - 1088,320,1220,464 0x0 click
+        android.view.View - 36,476,1184,2712 0x0
+       android.view.View - 0,0,1220,124 0x0
+       android.view.View - 0,0,1220,296 0x0
+        android.view.View - 0,0,1220,296 0x0
+         android.view.View - 48,0,1172,296 0x0
+          android.view.View - 24,128,168,272 0x0 click
+           android.view.View - 60,164,132,236 0x0
+           android.widget.Button - 36,140,156,260 0x0
+          android.widget.TextView - 180,165,1004,236 0x0
+          android.view.View - 1052,128,1196,272 0x0 click
+           android.view.View - 1088,164,1160,236 0x0
+           android.widget.Button - 1064,140,1184,260 0x0
+       android.view.View - 24,2472,1196,2640 0x0
+        android.view.View - 24,2472,1196,2640 0x0 click
+         android.view.View - 24,2484,168,2628 0x0 click
+         android.widget.EditText post-detail-reply-text-field 168,2484,740,2628 0x0 click
+          android.widget.TextView - 168,2524,456,2588 0x0
+          android.view.View - 168,2524,518,2582 0x0
+         android.view.View - 740,2484,884,2628 0x0
+          android.view.View - 740,2484,884,2628 0x0 click
+           android.view.View - 776,2520,848,2592 0x0
+           android.widget.Button - 752,2496,872,2616 0x0
+         android.view.View - 884,2484,1028,2628 0x0
+          android.view.View - 884,2484,1028,2628 0x0 click
+           android.view.View - 920,2520,992,2592 0x0
+           android.widget.Button - 896,2496,1016,2616 0x0
+         android.view.View - 1028,2484,1172,2628 0x0 click
+          android.view.View - 1064,2520,1136,2592 0x0
+          android.widget.Button - 1040,2496,1160,2616 0x0
+     android.view.View - 0,140,1220,284 0x0
+      android.view.View - 538,140,682,284 0x0

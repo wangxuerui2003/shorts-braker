@@ -17,21 +17,26 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Locale;
 
 /** Launchable apps that may safely receive a rule. */
 public final class AppPickerActivity extends Activity {
-    private record Entry(String pkg, String label, android.graphics.drawable.Drawable icon) {}
+    private record Entry(String pkg, String label) {}
 
     private static final int INK = 0xff162f2b;
     private final List<Entry> all = new ArrayList<>();
     private final List<Entry> visible = new ArrayList<>();
     private EditText search;
+    private ProgressBar loading;
     private RuleStore store;
+    private final Map<String, android.graphics.drawable.Drawable> icons = new ConcurrentHashMap<>();
     private final BaseAdapter adapter = new BaseAdapter() {
         @Override public int getCount() { return visible.size(); }
         @Override public Object getItem(int position) { return visible.get(position); }
@@ -41,7 +46,7 @@ public final class AppPickerActivity extends Activity {
             Entry entry = visible.get(position);
             ImageView icon = (ImageView) row.getChildAt(0);
             TextView name = (TextView) row.getChildAt(1);
-            icon.setImageDrawable(entry.icon());
+            icon.setImageDrawable(icons.get(entry.pkg()));
             name.setText(entry.label());
             row.setOnClickListener(v -> Teaching.choose(AppPickerActivity.this, entry.pkg(), entry.label()));
             return row;
@@ -67,6 +72,11 @@ public final class AppPickerActivity extends Activity {
         search.setPadding(dp(14), 0, dp(14), 0);
         search.setMinHeight(dp(48));
         body.addView(search, new LinearLayout.LayoutParams(-1, dp(52)));
+        loading = new ProgressBar(this);
+        loading.setIndeterminate(true);
+        var loadingParams = new LinearLayout.LayoutParams(-2, -2, 1);
+        loadingParams.gravity = Gravity.CENTER;
+        body.addView(loading, loadingParams);
         ListView list = new ListView(this);
         list.setId(R.id.picker_list);
         list.setAdapter(adapter);
@@ -104,21 +114,32 @@ public final class AppPickerActivity extends Activity {
     private void load() {
         PackageManager pm = getPackageManager();
         Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        List<Entry> found = new ArrayList<>();
+        record Found(String pkg, String label, android.content.pm.ResolveInfo info) {}
+        List<Found> resolved = new ArrayList<>();
         for (var info : pm.queryIntentActivities(intent, 0)) {
             String pkg = info.activityInfo.packageName;
             if (!store.allowed(pkg)) continue;
             boolean duplicate = false;
-            for (Entry entry : found) if (entry.pkg().equals(pkg)) duplicate = true;
-            if (!duplicate) found.add(new Entry(pkg, String.valueOf(info.loadLabel(pm)), info.loadIcon(pm)));
+            for (Found entry : resolved) if (entry.pkg().equals(pkg)) duplicate = true;
+            if (!duplicate) resolved.add(new Found(pkg, String.valueOf(info.loadLabel(pm)), info));
         }
         Collator collator = Collator.getInstance(getResources().getConfiguration().getLocales().get(0));
-        found.sort((a, b) -> collator.compare(a.label(), b.label()));
+        resolved.sort((a, b) -> collator.compare(a.label(), b.label()));
+        List<Entry> found = new ArrayList<>();
+        for (Found entry : resolved) found.add(new Entry(entry.pkg(), entry.label()));
         runOnUiThread(() -> {
             all.clear();
             all.addAll(found);
             filter();
+            loading.setVisibility(View.GONE);
         });
+        int batch = 0;
+        for (Found entry : resolved) {
+            android.graphics.drawable.Drawable icon = entry.info().loadIcon(pm);
+            icons.put(entry.pkg(), icon);
+            if (++batch % 12 == 0) runOnUiThread(adapter::notifyDataSetChanged);
+        }
+        runOnUiThread(adapter::notifyDataSetChanged);
     }
 
     private void filter() {
@@ -129,6 +150,16 @@ public final class AppPickerActivity extends Activity {
                     || entry.pkg().toLowerCase(Locale.ROOT).contains(needle)) visible.add(entry);
         }
         adapter.notifyDataSetChanged();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        BrakeService.ownScreen(true);
+    }
+
+    @Override protected void onPause() {
+        BrakeService.ownScreen(false);
+        super.onPause();
     }
 
     private int ripple() {

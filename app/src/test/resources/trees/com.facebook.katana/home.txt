@@ -1,0 +1,115 @@
+android.widget.FrameLayout - 0,0,1220,2712 1220x2712
+ android.widget.HorizontalScrollView com.facebook.katana:id/(name_removed) 0,104,1220,2664 1220x2560 scroll
+  androidx.viewpager.widget.ViewPager com.facebook.katana:id/(name_removed) 0,104,1220,2664 1220x2560 scroll
+   androidx.recyclerview.widget.RecyclerView android:id/list 0,104,1220,2664 1220x2560 scroll rows=6 columns=1
+    android.view.ViewGroup - 0,104,1220,262 1220x192
+     android.view.ViewGroup - 0,104,1220,262 1220x192
+      android.view.ViewGroup - 0,104,180,262 180x192
+       android.widget.Button - 36,106,156,226 120x120 click
+        android.widget.Button - 36,106,156,226 120x120
+      android.widget.Button - 180,111,1040,222 860x111 click
+      android.view.ViewGroup - 1076,112,1184,220 108x108 click
+       android.widget.Button - 1100,136,1160,196 60x60
+    android.view.ViewGroup - 0,262,1220,982 1220x720
+     android.view.ViewGroup - 0,262,1220,982 1220x720
+      android.view.ViewGroup - 0,262,1220,976 1220x714
+       androidx.recyclerview.widget.RecyclerView com.facebook.katana:id/(name_removed) 0,262,1220,976 1220x714 scroll rows=1 columns=11
+        android.view.ViewGroup - 0,262,375,976 375x714
+         android.widget.Button - 6,286,369,952 363x666 click
+          android.widget.ImageView - 9,289,366,735 357x446
+          android.widget.Button - 109,887,265,939 156x52
+        android.view.ViewGroup - 375,262,750,976 375x714
+         android.widget.Button - 375,286,750,952 375x666
+          android.view.ViewGroup - 381,286,744,952 363x666
+          android.widget.ImageView - 417,322,489,394 72x72
+          android.view.ViewGroup - 405,839,720,939 315x100
+        android.view.ViewGroup - 750,262,1125,976 375x714
+         android.widget.Button - 750,286,1125,952 375x666
+          android.widget.ImageView - 756,286,1119,952 363x666
+          android.widget.ImageView - 792,322,864,394 72x72
+          android.view.ViewGroup - 780,883,852,939 72x56
+        android.view.ViewGroup - 1125,262,1220,976 375x714
+         android.widget.Button - 1125,286,1220,952 375x666
+          android.widget.ImageView - 1131,286,1220,952 363x666
+          android.view.ViewGroup - 1155,310,1220,406 96x96
+           android.view.ViewGroup - 1167,322,1220,394 72x72
+          android.view.ViewGroup - 1155,821,1220,873 144x52
+          android.view.ViewGroup - 1155,866,1220,914 144x48
+    android.view.ViewGroup - 0,982,1220,2664 1220x1929
+     android.view.ViewGroup - 0,982,1220,2664 1220x1929
+      android.view.ViewGroup - 0,982,1220,2664 1220x1929
+       android.view.ViewGroup - 0,982,1220,2664 1220x1923
+        android.view.ViewGroup - 0,982,1220,1174 1220x192 click
+         android.widget.ImageView - 36,1018,156,1138 120x120 click
+         android.view.ViewGroup - 180,1010,962,1074 782x64
+          android.widget.Button - 180,1010,341,1074 161x64 click
+          android.widget.Button - 389,1010,485,1074 96x64 click
+         android.view.ViewGroup - 180,1084,316,1132 136x48
+         android.widget.Button - 962,982,1094,1107 132x132 click
+         android.widget.Button - 1094,982,1220,1107 132x132 click
+        android.view.ViewGroup - 36,1174,1184,1246 1148x72
+         android.view.ViewGroup - 36,1174,1184,1246 1148x72
+          android.view.ViewGroup - 36,1174,1184,1246 1220x100 click
+        android.view.ViewGroup - 0,1246,1220,2664 1220x1527
+         android.view.ViewGroup - 0,1246,1220,2664 1220x1525 click
+          android.widget.FrameLayout - 0,1246,1220,2664 1220x1525 click
+          android.widget.Button - 1088,2603,1220,2664 132x132 click
+   android.view.ViewGroup - 1220,104,1220,2664 1220x2560 hidden
+    android.view.ViewGroup - 1220,104,1220,2664 1220x2560 hidden
+     androidx.recyclerview.widget.RecyclerView com.facebook.katana:id/(name_removed) 1220,238,1220,2664 1220x2426 hidden scroll rows=6 columns=1
+      android.view.ViewGroup - 1220,238,1220,2664 1220x2428 hidden
+       android.view.ViewGroup - 1220,238,1220,2664 1220x2434 hidden click
+        android.widget.Button - 1220,238,1220,2664 1220x2428 hidden
+         android.view.ViewGroup - 1220,238,1220,2664 1220x2428 hidden
+         android.view.ViewGroup - 1220,238,1220,2664 1220x2428 hidden
+          android.view.ViewGroup - 1220,238,1220,2664 1220x2428 hidden
+           android.widget.FrameLayout - 1220,238,1220,2664 1220x2428 hidden click
+         android.view.ViewGroup - 1220,518,1220,2664 1220x2148 hidden
+          android.view.ViewGroup - 1220,518,1220,2630 1076x2112 hidden
+           android.view.ViewGroup - 1220,2413,1220,2630 1076x235 hidden
+            android.view.ViewGroup - 1220,2431,1220,2630 1076x217 hidden
+             android.widget.ImageView - 1256,2449,1220,2557 108x108 hidden click
+             android.widget.Button - 1364,2497,1220,2569 396x72 hidden click
+              android.view.ViewGroup - 1436,2508,1220,2556 300x48 hidden
+             android.widget.Button - 1388,2444,1220,2504 216x60 hidden click
+             android.widget.Button - 1778,2466,1220,2543 144x77 hidden click
+              android.widget.Button - 1805,2475,1220,2535 90x60 hidden
+             android.widget.ImageView - 1256,2575,1220,2630 992x73 hidden
+              android.widget.Button - 1256,2579,1220,2630 1016x60 hidden click
+               android.widget.Button - 2147483647,2147483647,-2147483648,-2147483648 90x60 hidden click
+          android.view.ViewGroup - 2296,1801,1220,2630 144x829 hidden
+           android.view.ViewGroup - 2296,1801,1220,2630 144x829 hidden rows=5 columns=1
+            android.view.ViewGroup - 2296,1801,1220,1988 144x187 hidden
+             android.widget.Button - 2296,1801,1220,1921 144x120 hidden click
+             android.widget.Button - 2296,1910,1220,1988 144x88 hidden click
+            android.widget.Button - 2296,1987,1220,2174 144x187 hidden click
+             android.view.ViewGroup - 2296,2098,1220,2174 144x88 hidden
+            android.view.ViewGroup - 2296,2175,1220,2362 144x187 hidden
+             android.widget.Button - 2296,2175,1220,2362 144x187 hidden click
+              android.view.ViewGroup - 2296,2285,1220,2362 144x88 hidden
+            android.widget.Button - 2296,2361,1220,2548 144x187 hidden click
+             android.view.ViewGroup - 2296,2472,1220,2548 144x88 hidden
+            android.view.ViewGroup - 2296,2549,1220,2630 144x81 hidden
+             android.widget.Button - 2296,2549,1220,2629 144x81 hidden click
+   android.view.ViewGroup com.facebook.katana:id/(name_removed) 1220,238,1220,598 1220x360 hidden
+    android.view.ViewGroup - 1220,238,1220,598 1220x360 hidden rows=1 columns=3
+     android.view.ViewGroup - 1220,238,1220,406 1220x168 hidden
+      android.view.ViewGroup - 1238,286,1220,394 341x108 hidden
+       android.widget.Button - 1238,286,1220,394 132x132 hidden click
+       android.view.ViewGroup - 1391,312,1220,368 188x56 hidden
+        android.view.View - 1391,312,1220,368 188x95 hidden
+      android.widget.Button - 2098,298,1220,406 108x108 hidden click
+      android.widget.Button - 2206,298,1220,406 108x108 hidden click
+      android.widget.Button - 2314,298,1220,406 108x108 hidden click
+  android.widget.LinearLayout com.facebook.katana:id/(name_removed) 0,104,1220,236 1220x132 click
+   android.widget.Button com.facebook.katana:id/(name_removed) 12,104,144,236 132x132 click
+   android.view.View - 144,122,670,236 526x114 click
+   android.widget.Button - 812,104,944,236 132x132 click
+   android.widget.Button com.facebook.katana:id/(name_removed) 944,104,1076,236 132x132 click
+   android.widget.Button com.facebook.katana:id/(name_removed) 1076,104,1208,236 132x132 click
+  android.view.View com.facebook.katana:id/(name_removed) 0,236,204,368 204x132 click
+  android.view.View com.facebook.katana:id/(name_removed) 204,236,408,368 204x132 click
+  android.view.View com.facebook.katana:id/(name_removed) 408,236,611,368 203x132 click
+  android.view.View com.facebook.katana:id/(name_removed) 611,236,814,368 203x132 click
+  android.view.View com.facebook.katana:id/(name_removed) 814,236,1017,368 203x132 click
+  android.view.View com.facebook.katana:id/(name_removed) 1017,236,1220,368 203x132 click

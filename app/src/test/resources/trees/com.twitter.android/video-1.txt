@@ -1,0 +1,73 @@
+android.widget.FrameLayout - 0,0,1220,2712 1220x2712
+ androidx.compose.ui.platform.ComposeView - 0,0,1220,2712 1220x2712
+  android.view.View - 0,0,1220,2712 0x0
+   android.view.View - 0,0,1220,2712 0x0
+    android.view.View - 0,0,1220,2712 0x0
+     android.view.View - 0,0,1220,2712 0x0
+      android.view.View VideoTab 0,0,1220,2712 0x0
+       android.view.View - 0,0,1220,2712 0x0 scroll rows=14 columns=1
+        android.view.View - 0,0,1220,2712 0x0
+         androidx.compose.ui.viewinterop.a0 - 0,0,1220,2712 1220x2712 hidden
+        android.view.View - 0,0,1220,2712 0x0
+         android.view.View - 0,0,1220,296 0x0
+          android.view.View - 0,104,1220,296 0x0
+           android.widget.ImageView - 48,128,192,272 0x0 click
+           android.view.View - 120,128,264,272 0x0
+           android.widget.ImageView - 1028,128,1172,272 0x0 click
+         android.view.View - 0,1758,1220,2412 0x0
+          android.view.View - 48,1726,453,1870 0x0 click
+           android.widget.TextView - 72,1770,156,1826 0x0
+           android.view.View - 168,1774,216,1822 0x0
+           android.widget.TextView - 228,1773,369,1823 0x0
+           android.view.View - 381,1774,429,1822 0x0
+          android.view.View - 48,1862,1172,2196 0x0
+           android.view.View - 48,1850,1172,1994 0x0
+            android.widget.ImageView - 36,1850,180,1994 0x0 click
+            android.view.View - 192,1850,986,1994 0x0 click
+             android.widget.TextView - 192,1862,354,1920 0x0
+             android.view.View - 360,1867,408,1915 0x0
+             android.widget.TextView - 192,1932,483,1982 0x0
+            android.view.View - 986,1850,1172,1994 0x0 click
+             android.widget.TextView - 1034,1892,1124,1952 0x0
+             android.widget.Button - 986,1868,1172,1976 0x0
+           android.view.View - 1115,2006,1172,2192 0x0 hidden
+           android.widget.TextView - 48,2006,1115,2196 0x0
+          android.view.View - 48,2220,318,2412 0x0 click
+           android.view.View - 78,2244,288,2388 0x0
+            android.view.View - 125,2280,197,2352 0x0
+            android.view.View - 157,2244,301,2388 0x0
+             android.widget.TextView - 215,2289,242,2343 0x0
+          android.view.View - 331,2220,601,2412 0x0 click
+           android.view.View - 361,2244,571,2388 0x0
+            android.view.View - 430,2280,502,2352 0x0
+          android.view.View - 613,2220,883,2412 0x0 click
+           android.view.View - 643,2244,853,2388 0x0
+            android.view.View - 680,2280,752,2352 0x0
+            android.view.View - 721,2244,865,2388 0x0
+             android.widget.TextView - 770,2289,816,2343 0x0
+          android.view.View - 890,2220,1034,2412 0x0 click
+           android.view.View - 890,2244,1034,2388 0x0
+            android.view.View - 926,2280,998,2352 0x0
+          android.view.View - 1034,2220,1178,2412 0x0 click
+           android.view.View - 1034,2244,1178,2388 0x0
+            android.view.View - 1070,2280,1142,2352 0x0
+       android.view.View - 0,2436,1220,2712 0x0
+        android.view.View - 24,2496,168,2640 0x0 click
+         android.view.View - 24,2496,168,2640 0x0
+          android.view.View - 60,2532,132,2604 0x0
+         android.widget.Button - 36,2508,156,2628 0x0
+        android.widget.TextView - 176,2496,320,2640 0x0 click
+        android.view.View - 602,2496,746,2640 0x0 click
+         android.widget.TextView - 643,2531,705,2606 0x0
+         android.widget.Button - 614,2508,734,2628 0x0
+        android.view.View - 752,2496,896,2640 0x0 click
+         android.view.View - 788,2532,860,2604 0x0
+         android.widget.Button - 764,2508,884,2628 0x0
+        android.view.View - 902,2496,1046,2640 0x0 click
+         android.view.View - 938,2532,1010,2604 0x0
+         android.widget.Button - 914,2508,1034,2628 0x0
+        android.view.View - 1052,2496,1196,2640 0x0 click
+         android.view.View - 1088,2532,1160,2604 0x0
+         android.widget.Button - 1064,2508,1184,2628 0x0
+     android.view.View - 0,140,1220,284 0x0
+      android.view.View - 538,140,682,284 0x0

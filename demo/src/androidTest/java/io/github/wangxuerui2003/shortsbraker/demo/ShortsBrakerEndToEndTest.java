@@ -100,6 +100,10 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     @Test public void t02_lessonBlocksSwipesButKeepsControls() {
+        lessonBlocksSwipesButKeepsControls();
+    }
+
+    private void lessonBlocksSwipesButKeepsControls() {
         teachLesson(true);
         openFeed();
         int page = DemoState.page.get();
@@ -114,7 +118,7 @@ public final class ShortsBrakerEndToEndTest {
         SystemClock.sleep(1000);
         assertEquals(page, DemoState.page.get());
 
-        tapCenter();
+        tapVideo();
         waitFor(() -> DemoState.paused.get(), 1600, "tap did not pause");
         assertTrue(DemoState.paused.get());
         int before = DemoState.progress.get();
@@ -122,13 +126,13 @@ public final class ShortsBrakerEndToEndTest {
         waitFor(() -> DemoState.progress.get() != before, 1600, "seek drag did not change progress");
         assertNotEquals(before, DemoState.progress.get());
 
-        clickRes(DEMO, "comment_button");
+        clickDemo("comment_button");
         waitFor(() -> DemoState.commentsOpen.get(), 1600, "comments did not open");
         assertTrue(DemoState.commentsOpen.get());
         int offset = DemoState.commentScroll.get();
         commentSwipe();
         waitFor(() -> DemoState.commentScroll.get() > offset, 1600, "comments did not scroll");
-        clickRes(DEMO, "close_comments");
+        clickDemo("close_comments");
         waitFor(() -> !DemoState.commentsOpen.get(), 1600, "comments did not close");
         SystemClock.sleep(700);
         swipeUp(14);
@@ -179,7 +183,8 @@ public final class ShortsBrakerEndToEndTest {
 
     @Test public void t05_captureInWrongAppRecordsNothing() {
         startLessonFromPicker();
-        launch(APP);
+        device.pressHome();
+        SystemClock.sleep(500);
         clickRes(APP, "lesson_primary");
         assertNotNull("wrong-app note missing", waitRes(APP, "lesson_note", 1500));
         UiObject2 step = waitRes(APP, "lesson_step", 1500);
@@ -235,6 +240,26 @@ public final class ShortsBrakerEndToEndTest {
         clickRes(APP, "lesson_close");
     }
 
+    @Test public void t08_namelessLessonBlocksSwipesButKeepsControls() {
+        DemoState.nameless.set(true);
+        launch(DEMO);
+        lessonBlocksSwipesButKeepsControls();
+    }
+
+    @Test public void t09_lessonCardHidesOnOwnScreens() {
+        startLessonFromPicker();
+        assertNotNull(waitRes(APP, "lesson_step", 1500));
+        launch(APP);
+        waitFor(() -> device.findObject(By.res(APP, "lesson_step")) == null, 2000,
+                "lesson card stayed visible over MainActivity");
+        device.pressBack();
+        device.wait(Until.hasObject(By.pkg(DEMO)), 4000);
+        UiObject2 step = waitRes(APP, "lesson_step", 3000);
+        assertNotNull("lesson card did not return over the demo", step);
+        assertEquals("1 / 4", step.getText());
+        clickRes(APP, "lesson_close");
+    }
+
     private void assertSystemAppsAreNotPickable() {
         launch(APP);
         clickRes(APP, "main_teach");
@@ -265,11 +290,11 @@ public final class ShortsBrakerEndToEndTest {
         int beforeSwipe = DemoState.page.get();
         swipeUp(35);
         waitFor(() -> DemoState.page.get() != beforeSwipe, 3000, "swipe to the next video did not happen");
-        tapCenter();
+        tapVideo();
         SystemClock.sleep(350);
         captureToStep("3 / 4");
         if (comments) {
-            clickRes(DEMO, "comment_button");
+            clickDemo("comment_button");
             waitFor(() -> DemoState.commentsOpen.get(), 2000, "comments did not open for capture");
             captureToStep("4 / 4");
         } else clickRes(APP, "lesson_secondary");
@@ -319,7 +344,16 @@ public final class ShortsBrakerEndToEndTest {
         waitFor(() -> {
             UiObject2 step = device.findObject(By.res(APP, "lesson_step"));
             return step != null && expected.equals(step.getText());
-        }, 2500, "capture did not reach step " + expected);
+        }, 2500, "capture did not reach step " + expected + lessonCardState());
+    }
+
+    private String lessonCardState() {
+        UiObject2 step = device.findObject(By.res(APP, "lesson_step"));
+        UiObject2 note = device.findObject(By.res(APP, "lesson_note"));
+        UiObject2 text = device.findObject(By.res(APP, "lesson_text"));
+        return " step=" + (step == null ? null : step.getText())
+                + " note=" + (note == null ? null : note.getText())
+                + " text=" + (text == null ? null : text.getText());
     }
 
     private void capture() {
@@ -328,9 +362,9 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     private void openFeed() {
-        if (!DemoState.feedOpen.get()) clickRes(DEMO, "open_feed");
+        if (!DemoState.feedOpen.get()) clickDemo("open_feed");
         waitFor(() -> DemoState.feedOpen.get(), 2000, "feed did not open");
-        assertNotNull(waitRes(DEMO, "video_title", 3000));
+        assertNotNull(waitDemo("video_title", 3000));
         SystemClock.sleep(250);
     }
 
@@ -339,9 +373,34 @@ public final class ShortsBrakerEndToEndTest {
                 .getPackageManager().getLaunchIntentForPackage(pkg);
         assertNotNull(intent);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        if (DEMO.equals(pkg)) intent.putExtra("nameless", DemoState.nameless.get());
         InstrumentationRegistry.getInstrumentation().getTargetContext().startActivity(intent);
         device.wait(Until.hasObject(By.pkg(pkg)), 5000);
         SystemClock.sleep(300);
+    }
+
+    private UiObject2 waitDemo(String control, long timeout) {
+        device.wait(Until.hasObject(By.desc(description(control))), timeout);
+        return device.findObject(By.desc(description(control)));
+    }
+
+    private void clickDemo(String control) {
+        UiObject2 object = waitDemo(control, 5000);
+        assertNotNull(control, object);
+        object.click();
+    }
+
+    private static String description(String control) {
+        return switch (control) {
+            case "open_feed" -> "demo open feed";
+            case "video_title" -> "demo video title";
+            case "comment_button" -> "demo comment button";
+            case "close_comments" -> "demo close comments";
+            case "seek_bar" -> "demo seek bar";
+            case "home_list" -> "demo home list";
+            case "comment_list" -> "demo comment list";
+            default -> throw new IllegalArgumentException(control);
+        };
     }
 
     private UiObject2 waitRes(String pkg, String id, long timeout) {
@@ -361,8 +420,8 @@ public final class ShortsBrakerEndToEndTest {
         object.click();
     }
 
-    private void tapCenter() {
-        device.click(device.getDisplayWidth() / 2, device.getDisplayHeight() / 2);
+    private void tapVideo() {
+        device.click(24, device.getDisplayHeight() / 2);
         SystemClock.sleep(120);
     }
 
@@ -391,7 +450,7 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     private void seekSwipe(boolean drag) {
-        UiObject2 bar = waitRes(DEMO, "seek_bar", 3000);
+        UiObject2 bar = waitDemo("seek_bar", 3000);
         assertNotNull(bar);
         android.graphics.Rect bounds = bar.getVisibleBounds();
         int y = bounds.centerY();
@@ -401,7 +460,7 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     private void homeSwipe() {
-        UiObject2 list = waitRes(DEMO, "home_list", 3000);
+        UiObject2 list = waitDemo("home_list", 3000);
         assertNotNull(list);
         android.graphics.Rect bounds = list.getVisibleBounds();
         int x = bounds.centerX();
@@ -411,7 +470,7 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     private void commentSwipe() {
-        UiObject2 list = waitRes(DEMO, "comment_list", 3000);
+        UiObject2 list = waitDemo("comment_list", 3000);
         assertNotNull(list);
         android.graphics.Rect bounds = list.getVisibleBounds();
         int x = bounds.centerX();
@@ -421,7 +480,7 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     private void seekVerticalSwipe() {
-        UiObject2 bar = waitRes(DEMO, "seek_bar", 3000);
+        UiObject2 bar = waitDemo("seek_bar", 3000);
         assertNotNull(bar);
         android.graphics.Rect bounds = bar.getVisibleBounds();
         int x = bounds.centerX(), y = bounds.centerY();
@@ -461,5 +520,6 @@ public final class ShortsBrakerEndToEndTest {
         DemoState.paused.set(false);
         DemoState.commentsOpen.set(false);
         DemoState.feedOpen.set(false);
+        DemoState.nameless.set(false);
     }
 }

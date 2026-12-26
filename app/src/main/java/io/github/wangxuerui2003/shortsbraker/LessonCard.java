@@ -154,12 +154,15 @@ final class LessonCard extends FrameLayout {
         } else secondary.setVisibility(GONE);
     }
 
-    void showSuccess(String label) {
+    void showSuccess(String label, boolean noProgress) {
         mode = Mode.SUCCESS;
         close.setContentDescription(getContext().getString(R.string.close));
         step.setText("");
         text.setText(getContext().getString(R.string.lesson_done, label));
-        note.setVisibility(GONE);
+        if (noProgress) {
+            note.setText(R.string.lesson_no_progress);
+            note.setVisibility(VISIBLE);
+        } else note.setVisibility(GONE);
         primary.setText(R.string.close);
         primary.setOnClickListener(v -> actions.closeResult());
         secondary.setVisibility(GONE);
@@ -191,6 +194,7 @@ final class LessonCard extends FrameLayout {
     private String problemText(Problem problem, String label) {
         int id = switch (problem) {
             case NO_STRUCTURE -> R.string.problem_no_structure;
+            case NO_SWIPE -> R.string.problem_no_swipe;
             case VIDEOS_DIFFER -> R.string.problem_videos_differ;
             case COMMENTS_LOOK_LIKE_VIDEO -> R.string.problem_comments;
             case OTHER_LOOKS_LIKE_VIDEO -> R.string.problem_other;

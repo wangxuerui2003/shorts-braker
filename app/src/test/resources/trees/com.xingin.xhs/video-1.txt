@@ -1,0 +1,44 @@
+android.widget.FrameLayout - 0,0,1220,2712 1220x2712
+ androidx.recyclerview.widget.RecyclerView com.xingin.xhs:id/0_resource_name_obfuscated 0,0,1220,2664 1220x2664 scroll rows=-1 columns=-1
+  android.view.ViewGroup com.xingin.xhs:id/0_resource_name_obfuscated 0,0,1220,2664 1220x2664
+   android.widget.LinearLayout com.xingin.xhs:id/0_resource_name_obfuscated 0,1966,1220,2410 1220x444
+    android.widget.Button com.xingin.xhs:id/0_resource_name_obfuscated 0,2158,522,2302 522x144 click
+     android.widget.TextView com.xingin.xhs:id/matrixNickNameView 186,2193,522,2267 336x74
+    android.widget.FrameLayout com.xingin.xhs:id/0_resource_name_obfuscated 522,2158,810,2302 288x144 click
+     android.widget.Button com.xingin.xhs:id/0_resource_name_obfuscated 546,2191,774,2269 228x78
+    android.widget.FrameLayout com.xingin.xhs:id/0_resource_name_obfuscated 1172,2158,1172,2302 0x144 hidden click
+   android.widget.FrameLayout com.xingin.xhs:id/0_resource_name_obfuscated 0,2516,1220,2532 1220x16
+    com.xingin.redview.seekbar.VideoSeekBar com.xingin.xhs:id/0_resource_name_obfuscated 33,2516,1187,2532 1154x16
+   android.view.View - 0,2526,1220,2532 1220x6 click
+   android.widget.FrameLayout com.xingin.xhs:id/0_resource_name_obfuscated 0,2532,534,2664 534x132 click
+    android.widget.TextView - 135,2577,330,2637 195x60
+   android.widget.LinearLayout - 534,2532,761,2664 227x132 click
+    android.widget.TextView - 636,2576,731,2637 95x61
+   android.widget.Button - 761,2532,986,2664 225x132 click
+    android.widget.TextView - 865,2576,953,2637 88x61
+   android.widget.Button - 986,2532,1220,2664 234x132 click
+    android.widget.TextView - 1088,2576,1175,2637 87x61
+  android.view.ViewGroup com.xingin.xhs:id/0_resource_name_obfuscated 0,2664,1220,2664 1220x2664 hidden
+   android.widget.LinearLayout com.xingin.xhs:id/0_resource_name_obfuscated 0,4630,1220,2664 1220x444 hidden
+    android.widget.Button com.xingin.xhs:id/0_resource_name_obfuscated 0,4810,330,2664 330x144 hidden click
+     android.widget.TextView com.xingin.xhs:id/matrixNickNameView 186,4845,330,2664 144x74 hidden
+    android.widget.FrameLayout com.xingin.xhs:id/0_resource_name_obfuscated 330,4810,540,2664 210x144 hidden click
+     android.widget.Button com.xingin.xhs:id/0_resource_name_obfuscated 354,4843,504,2664 150x78 hidden
+    android.widget.FrameLayout com.xingin.xhs:id/0_resource_name_obfuscated 1172,4810,1172,2664 0x144 hidden click
+    android.widget.FrameLayout com.xingin.xhs:id/noteContentLayout 0,4954,1220,2664 1220x90 hidden click
+     android.widget.FrameLayout com.xingin.xhs:id/0_resource_name_obfuscated 0,4954,1220,2664 1220x90 hidden click
+      android.widget.TextView com.xingin.xhs:id/noteContentText 48,4966,1172,2664 1124x66 hidden
+   android.view.View - 0,5190,1220,2664 1220x6 hidden click
+   android.widget.FrameLayout com.xingin.xhs:id/0_resource_name_obfuscated 0,5196,628,2664 628x132 hidden click
+    android.widget.TextView - 135,5241,330,2664 195x60 hidden
+   android.widget.LinearLayout - 628,5196,804,2664 176x132 hidden click
+    android.widget.TextView - 730,5240,774,2664 44x61 hidden
+   android.widget.Button - 804,5196,1029,2664 225x132 hidden click
+    android.widget.TextView - 931,5240,974,2664 43x61 hidden
+   android.widget.Button - 1029,5196,1220,2664 191x132 hidden click
+    android.widget.TextView - 1131,5240,1175,2664 44x61 hidden
+ android.view.ViewGroup com.xingin.xhs:id/0_resource_name_obfuscated 0,104,1220,272 1220x168
+  android.view.ViewGroup com.xingin.xhs:id/0_resource_name_obfuscated 0,104,1220,272 1220x168
+   android.widget.ImageView com.xingin.xhs:id/0_resource_name_obfuscated 962,149,1040,227 78x78 click
+   android.widget.ImageView com.xingin.xhs:id/0_resource_name_obfuscated 1088,146,1172,230 84x84 click
+  android.widget.ImageView com.xingin.xhs:id/0_resource_name_obfuscated 45,149,123,227 78x78 click

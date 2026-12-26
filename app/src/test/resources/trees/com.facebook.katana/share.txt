@@ -1,0 +1,56 @@
+android.widget.FrameLayout - 0,0,1220,2712 1220x2712
+ android.view.ViewGroup - 0,104,1220,2664 1220x2560
+  android.widget.Button - 0,1113,1220,1149 1220x36 click
+  android.view.ViewGroup - 0,1149,1220,2664 1220x1515
+   android.view.ViewGroup - 36,1185,1184,1310 1148x125
+    android.view.ViewGroup - 72,1197,1148,1297 1076x100
+     android.widget.Button - 239,1245,395,1297 156x52 click
+   android.view.ViewGroup - 36,1346,1184,1942 1148x596
+    android.widget.ImageView - 84,1394,204,1514 120x120
+    android.view.ViewGroup - 240,1382,513,1442 273x60
+    android.widget.Button - 240,1465,444,1549 204x84 click
+     android.view.ViewGroup - 276,1481,354,1533 78x52
+    android.view.ViewGroup - 480,1465,726,1549 246x84
+     android.widget.Button - 480,1465,726,1549 246x84 click
+      android.view.View - 558,1481,636,1534 78x53
+    android.view.View - 36,1597,1184,1597 1148x0 hidden
+    android.widget.LinearLayout - 84,1597,1136,1786 1052x189 click
+     android.widget.AutoCompleteTextView com.facebook.katana:id/(name_removed) 84,1597,1136,1726 1052x129 click
+    android.widget.Button - 48,1792,180,1924 132x132 click
+    android.widget.Button - 144,1792,276,1924 132x132 click
+    android.widget.Button - 884,1786,1136,1894 252x108 click
+     android.view.ViewGroup - 920,1810,1100,1870 180x60
+   androidx.recyclerview.widget.RecyclerView - 0,1978,1220,2297 1220x319 scroll rows=1 columns=72
+    android.widget.Button - 0,1978,246,2297 246x319 click
+     android.widget.ImageView - 33,2002,213,2182 180x180
+     android.view.ViewGroup - 12,2196,234,2296 222x100
+    android.widget.Button - 246,1978,492,2297 246x319 click
+     android.widget.ImageView - 279,2002,459,2182 180x180
+     android.view.ViewGroup - 291,2196,447,2248 156x52
+    android.widget.Button - 492,1978,738,2297 246x319 click
+     android.widget.ImageView - 525,2002,705,2182 180x180
+     android.view.ViewGroup - 504,2196,726,2296 222x100
+    android.widget.Button - 738,1978,984,2297 246x319 click
+     android.widget.ImageView - 771,2002,951,2182 180x180
+     android.view.ViewGroup - 750,2196,972,2296 222x100
+    android.widget.Button - 984,1978,1220,2297 246x319 click
+     android.widget.ImageView - 1017,2002,1197,2182 180x180
+     android.view.ViewGroup - 1035,2196,1179,2248 144x52
+   androidx.recyclerview.widget.RecyclerView - 0,2321,1220,2640 1220x319 scroll rows=1 columns=12
+    android.widget.Button - 0,2321,246,2640 246x319 click
+     android.view.ViewGroup - 33,2345,213,2525 180x180
+     android.view.ViewGroup - 45,2539,201,2591 156x52
+    android.widget.Button - 246,2321,492,2640 246x319 click
+     android.view.ViewGroup - 279,2345,459,2525 180x180
+     android.view.ViewGroup - 268,2539,470,2591 202x52
+    android.widget.Button - 492,2321,738,2640 246x319 click
+     android.view.ViewGroup - 525,2345,705,2525 180x180
+     android.view.ViewGroup - 519,2539,712,2591 193x52
+    android.widget.Button - 738,2321,984,2640 246x319 click
+     android.view.ViewGroup - 771,2345,951,2525 180x180
+     android.view.ViewGroup - 750,2539,972,2639 222x100
+    android.widget.Button - 984,2321,1220,2640 246x319 click
+     android.view.ViewGroup - 1017,2321,1197,2537 180x216 click
+      android.view.ViewGroup - 1017,2339,1197,2519 180x180
+      android.view.ViewGroup - 1017,2345,1197,2525 180x180
+     android.view.ViewGroup - 1029,2539,1185,2591 156x52

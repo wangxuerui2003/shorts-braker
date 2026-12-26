@@ -10,6 +10,12 @@ Shorts Braker 是一个 Android 小工具，给刷不完的竖屏视频踩一脚
 
 自带四款应用的规则，其他应用可以直接在手机上教它，点几下就行，不用写代码。
 
+<p>
+  <img src="docs/images/blocked-zh.png" width="230" alt="视频页上挡住了一次上划">
+  <img src="docs/images/lesson-zh.png" width="230" alt="浮在视频上的教学卡片">
+  <img src="docs/images/home-zh.png" width="230" alt="主界面和应用列表">
+</p>
+
 ## 支持的应用
 
 | 应用 | 覆盖的页面 | 测过的版本 |
@@ -50,7 +56,8 @@ Shorts Braker 会对比这几页，找出只有视频页才有的特征，写成
 
 规则可以导出成文件发给朋友导入，也可以[提交到仓库](CONTRIBUTING.md#add-an-app)，让所有人在下个版本用上。
 
-有些应用不把页面结构交给无障碍服务，或者整页都画在一块画布上，这种教不会。
+小红书、Facebook 和 X 这类把控件名字抹掉的应用也能教。
+但有些应用完全不把页面结构交给无障碍服务，或者整页都画在一块画布上，这种教不会。
 它会直接告诉你，并让你导出看到的内容，方便懂代码的人[手写规则](docs/rules.md)。
 
 ## 它做不到的事

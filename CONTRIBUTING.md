@@ -48,11 +48,13 @@ Run them on an emulator with Android 13 or later, not on your own phone.
 | Part | Where |
 | --- | --- |
 | Rule model and matching | `AppRule`, `Player`, `Rulebook`, `RuleJson`, `RuleStore` |
-| Learning a rule from recorded pages | `Page`, `Evidence`, `RuleLearner`, `Lesson` |
+| Learning a rule from recorded pages | `Page`, `Evidence`, `RuleLearner`, `RuleMerge`, `Lesson` |
+| Recognising pages by shape when IDs are useless | `Structure` |
 | Telling a tap, a seek and a swipe apart | `TouchTrace`, `DragRule` |
-| Android service and overlays | `BrakeService`, `Shield`, `LessonCard`, `PlayerReader` |
+| Android service and overlays | `BrakeService`, `Shield`, `LessonRunner`, `LessonCard`, `PlayerReader` |
 | Screens | `MainActivity`, `AppPickerActivity` |
 | Fake short-video app for tests | `demo/` |
+| Page trees captured from real apps | `app/src/test/resources/trees` |
 
 Some ground rules:
 

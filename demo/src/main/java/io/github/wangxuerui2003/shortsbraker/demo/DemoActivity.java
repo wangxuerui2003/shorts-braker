@@ -29,6 +29,7 @@ public final class DemoActivity extends Activity {
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        if (getIntent().hasExtra("nameless")) DemoState.nameless.set(getIntent().getBooleanExtra("nameless", false));
         FrameLayout root = new FrameLayout(this);
         home = home();
         root.addView(home, -1, -1);
@@ -43,7 +44,7 @@ public final class DemoActivity extends Activity {
 
     private ScrollView home() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setId(R.id.home_list);
+        identify(scroll, R.id.home_list, "demo home list");
         scroll.setBackgroundColor(0xfff4f1e9);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -52,7 +53,7 @@ public final class DemoActivity extends Activity {
         TextView title = text("Demo Feed", 28, 0xff17251f, true);
         body.addView(title);
         Button open = new Button(this);
-        open.setId(R.id.open_feed);
+        identify(open, R.id.open_feed, "demo open feed");
         open.setText("Open vertical feed");
         open.setOnClickListener(v -> openFeed());
         LinearLayout.LayoutParams openParams = new LinearLayout.LayoutParams(-1, dp(52));
@@ -76,7 +77,7 @@ public final class DemoActivity extends Activity {
         FrameLayout container = new FrameLayout(this);
         container.setBackgroundColor(Color.BLACK);
         pager = new ViewPager2(this);
-        pager.setId(R.id.feed_pager);
+        identify(pager, R.id.feed_pager, "demo feed pager");
         pager.setOrientation(ViewPager2.ORIENTATION_VERTICAL);
         pager.setAdapter(new FeedAdapter());
         pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
@@ -96,7 +97,7 @@ public final class DemoActivity extends Activity {
         FrameLayout dim = new FrameLayout(this);
         dim.setBackgroundColor(0x55000000);
         LinearLayout sheet = new LinearLayout(this);
-        sheet.setId(R.id.comment_panel);
+        identify(sheet, R.id.comment_panel, "demo comment panel");
         sheet.setOrientation(LinearLayout.VERTICAL);
         sheet.setBackgroundColor(0xff202826);
         sheet.setPadding(dp(16), dp(10), dp(16), dp(10));
@@ -107,13 +108,13 @@ public final class DemoActivity extends Activity {
         TextView title = text("Comments", 20, Color.WHITE, true);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
         Button close = new Button(this);
-        close.setId(R.id.close_comments);
+        identify(close, R.id.close_comments, "demo close comments");
         close.setText("Close");
         close.setOnClickListener(v -> closeComments());
         top.addView(close, -2, dp(46));
         sheet.addView(top);
         commentList = new ScrollView(this);
-        commentList.setId(R.id.comment_list);
+        identify(commentList, R.id.comment_list, "demo comment list");
         LinearLayout rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         for (int i = 1; i <= 35; i++) {
@@ -176,6 +177,11 @@ public final class DemoActivity extends Activity {
         super.onDestroy();
     }
 
+    private void identify(View view, int id, String description) {
+        if (!DemoState.nameless.get()) view.setId(id);
+        view.setContentDescription(description);
+    }
+
     private TextView text(String content, int size, int color, boolean bold) {
         TextView view = new TextView(this);
         view.setText(content);
@@ -201,30 +207,30 @@ public final class DemoActivity extends Activity {
             page.removeAllViews();
             page.setBackgroundColor(position % 2 == 0 ? 0xff101820 : 0xff181018);
             FrameLayout surface = new FrameLayout(page.getContext());
-            surface.setId(R.id.video_surface);
+            identify(surface, R.id.video_surface, "demo video surface");
             surface.setOnClickListener(v -> setPaused(!DemoState.paused.get()));
             page.addView(surface, -1, -1);
             TextView title = text("Vertical video " + (position + 1), 22, Color.WHITE, true);
-            title.setId(R.id.video_title);
+            identify(title, R.id.video_title, "demo video title");
             FrameLayout.LayoutParams titleParams = new FrameLayout.LayoutParams(-2, -2,
                     Gravity.START | Gravity.BOTTOM);
             titleParams.leftMargin = dp(18);
             titleParams.bottomMargin = dp(92);
             page.addView(title, titleParams);
             TextView pauseIcon = text("Ⅱ", 52, Color.WHITE, true);
-            pauseIcon.setId(R.id.pause_icon);
+            identify(pauseIcon, R.id.pause_icon, "demo pause icon");
             pauseIcon.setVisibility(DemoState.paused.get() ? View.VISIBLE : View.GONE);
             pauseIcons.put(position, pauseIcon);
             page.addView(pauseIcon, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
             Button like = new Button(page.getContext());
-            like.setId(R.id.like_button);
+            identify(like, R.id.like_button, "demo like button");
             like.setText("Like");
             FrameLayout.LayoutParams likeParams = new FrameLayout.LayoutParams(dp(82), dp(48),
                     Gravity.END | Gravity.CENTER_VERTICAL);
             likeParams.rightMargin = dp(14);
             page.addView(like, likeParams);
             Button comment = new Button(page.getContext());
-            comment.setId(R.id.comment_button);
+            identify(comment, R.id.comment_button, "demo comment button");
             comment.setText("Comments");
             comment.setOnClickListener(v -> openComments());
             FrameLayout.LayoutParams commentParams = new FrameLayout.LayoutParams(dp(108), dp(48),
@@ -233,7 +239,7 @@ public final class DemoActivity extends Activity {
             commentParams.topMargin = dp(100);
             page.addView(comment, commentParams);
             SeekBar seek = new SeekBar(page.getContext());
-            seek.setId(R.id.seek_bar);
+            identify(seek, R.id.seek_bar, "demo seek bar");
             seek.setMax(100);
             seek.setProgress(DemoState.progress.get());
             seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {

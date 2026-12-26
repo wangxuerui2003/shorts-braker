@@ -111,4 +111,37 @@ public final class RuleJsonTest {
                 .put("seekPosition", 0.905));
         reject(rule, "excluded");
     }
+    @Test public void referencesAreValidatedPerField() throws Exception {
+        JSONObject rule = valid();
+        JSONObject player = player(rule);
+        player.put("pager", "class:androidx.recyclerview.widget.RecyclerView");
+        player.put("required", new JSONArray().put("tag:VideoTab").put("class:android.view.ViewGroup"));
+        player.put("excluded", new JSONArray().put("over:android.widget.LinearLayout"));
+        player.put("progress", "class:android.widget.SeekBar");
+        RuleJson.read(rule);
+
+        JSONObject overPager = valid();
+        player(overPager).put("pager", "over:android.widget.FrameLayout");
+        reject(overPager, "not allowed");
+        JSONObject classExcluded = valid();
+        player(classExcluded).put("excluded", new JSONArray().put("class:android.view.ViewGroup"));
+        reject(classExcluded, "not allowed");
+        JSONObject tagProgress = valid();
+        player(tagProgress).put("progress", "tag:VideoTab");
+        reject(tagProgress, "not allowed");
+        JSONObject click = valid();
+        player(click).put("clickTargets", new JSONArray().put("tag:VideoTab"));
+        reject(click, "not allowed");
+        JSONObject skip = valid();
+        player(skip).put("skipButtons", new JSONArray().put("class:android.view.View"));
+        reject(skip, "not allowed");
+
+        JSONObject badTag = valid();
+        player(badTag).put("pager", "tag:bad/tag");
+        reject(badTag, "invalid tag reference");
+        JSONObject badClass = valid();
+        player(badClass).put("pager", "class:android..View");
+        reject(badClass, "invalid class reference");
+    }
+
 }

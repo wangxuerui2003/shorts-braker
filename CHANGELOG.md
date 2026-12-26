@@ -5,6 +5,7 @@
 The first public version, renamed from OneClip to Shorts Braker.
 
 - Teach the app a new short-video app on the phone, without writing code.
+  This also works for apps that hide the names of their controls, such as Xiaohongshu, Facebook and X.
 - Import, export and delete rules.
 - Rules are now JSON files, and one app can have several video pages.
 - The interface is available in English and Chinese.

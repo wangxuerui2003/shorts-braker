@@ -70,25 +70,29 @@ final class RuleJson {
         requireKeys(object, PLAYER_KEYS, path);
         if (!object.has("pager")) throw error(path + ".pager", "pager is required");
         if (!object.has("required")) throw error(path + ".required", "required is required");
-        String pager = checkedId(requiredString(object, "pager"), path + ".pager");
-        List<String> required = checkedIds(stringList(array(object, "required"), path + ".required", true),
-                path + ".required");
+        String pager = checkedRef(requiredString(object, "pager"), path + ".pager",
+                Refs.Kind.ID, Refs.Kind.TAG, Refs.Kind.CLASS);
+        List<String> required = checkedRefs(stringList(array(object, "required"), path + ".required", true),
+                path + ".required", Refs.Kind.ID, Refs.Kind.TAG, Refs.Kind.CLASS);
         if (required.isEmpty()) throw error(path + ".required", "required must not be empty");
         List<String> activities = object.has("activities")
                 ? stringList(array(object, "activities"), path + ".activities", false) : List.of();
         List<String> excluded = object.has("excluded")
-                ? checkedIds(stringList(array(object, "excluded"), path + ".excluded", true), path + ".excluded")
+                ? checkedRefs(stringList(array(object, "excluded"), path + ".excluded", true), path + ".excluded",
+                        Refs.Kind.ID, Refs.Kind.TAG, Refs.Kind.OVER)
                 : List.of();
         String progress = null;
         if (object.has("progress")) {
             if (object.isNull("progress")) throw error(path + ".progress", "progress must be a string");
-            progress = checkedId(string(object, "progress"), path + ".progress");
+            progress = checkedRef(string(object, "progress"), path + ".progress", Refs.Kind.ID, Refs.Kind.CLASS);
         }
         List<String> clicks = object.has("clickTargets")
-                ? checkedIds(stringList(array(object, "clickTargets"), path + ".clickTargets", true), path + ".clickTargets")
+                ? checkedRefs(stringList(array(object, "clickTargets"), path + ".clickTargets", true),
+                        path + ".clickTargets", Refs.Kind.ID)
                 : List.of();
         List<String> skips = object.has("skipButtons")
-                ? checkedIds(stringList(array(object, "skipButtons"), path + ".skipButtons", true), path + ".skipButtons")
+                ? checkedRefs(stringList(array(object, "skipButtons"), path + ".skipButtons", true),
+                        path + ".skipButtons", Refs.Kind.ID)
                 : List.of();
         String opening = null;
         if (object.has("openingActivity")) {
@@ -112,6 +116,9 @@ final class RuleJson {
             if (!excluded.isEmpty()) throw error(path + ".excluded", "event feeds cannot have excluded controls");
             if (progress != null) throw error(path + ".progress", "event feeds cannot have a progress control");
             if (opening != null) throw error(path + ".openingActivity", "event feeds cannot have an opening activity");
+            if (Refs.reference(pager)) throw error(path + ".pager", "event feed players only allow plain control ids");
+            for (String id : required) if (Refs.reference(id))
+                throw error(path + ".required", "event feed players only allow plain control ids");
         }
         return new Player(Set.copyOf(activities), pager, required, excluded, progress, clicks, skips, opening, feed);
     }
@@ -154,7 +161,6 @@ final class RuleJson {
             if (!(item instanceof String)) throw error(path + "[" + i + "]", path + " entries must be strings");
             String value = (String) item;
             if (value.isBlank()) throw error(path + "[" + i + "]", path + " contains a blank string");
-            if (controlIds) checkedId(value, path + "[" + i + "]");
             result.add(value);
         }
         return result;
@@ -178,14 +184,27 @@ final class RuleJson {
         return (JSONObject) value;
     }
 
-    private static List<String> checkedIds(List<String> ids, String path) throws RuleException {
-        for (int i = 0; i < ids.size(); i++) checkedId(ids.get(i), path + "[" + i + "]");
-        return ids;
+    private static List<String> checkedRefs(List<String> refs, String path, Refs.Kind... allowed)
+            throws RuleException {
+        for (int i = 0; i < refs.size(); i++) checkedRef(refs.get(i), path + "[" + i + "]", allowed);
+        return refs;
     }
 
-    private static String checkedId(String id, String path) throws RuleException {
-        if (!ID.matcher(id).matches()) throw error(path, "invalid control id " + id);
-        return id;
+    private static String checkedRef(String ref, String path, Refs.Kind... allowed) throws RuleException {
+        Refs.Kind kind = Refs.kind(ref);
+        boolean permitted = false;
+        for (Refs.Kind candidate : allowed) if (candidate == kind) permitted = true;
+        if (!permitted)
+            throw error(path, kind.name().toLowerCase(java.util.Locale.ROOT) + " references are not allowed here");
+        if (!Refs.valid(ref, kind)) {
+            String what = switch (kind) {
+                case ID -> "invalid control id ";
+                case TAG -> "invalid tag reference ";
+                case CLASS, OVER -> "invalid class reference ";
+            };
+            throw error(path, what + ref);
+        }
+        return ref;
     }
 
     private static RuleException error(String field, String message) {

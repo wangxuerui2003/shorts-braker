@@ -35,7 +35,7 @@ record Player(Set<String> activities, String pager, List<String> required, List<
 
     // null: unprotected. Box.EMPTY: protect without a seek exception.
     Box match(String activity, int width, int height, Nodes nodes) {
-        if (!accepts(activity) || height <= width || !nodes.visible(pager).fills(width, height))
+        if (!accepts(activity) || height <= width || !nodes.pager(pager).fills(width, height))
             return null;
         for (String id : required) if (!nodes.visible(id).present()) return null;
         for (String id : excluded) if (nodes.visible(id).present()) return null;

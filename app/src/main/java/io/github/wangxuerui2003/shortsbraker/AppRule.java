@@ -56,6 +56,15 @@ record AppRule(String pkg, Map<String, String> name, Map<String, String> scope,
         return id.contains(":id/") ? id : pkg + ":id/" + id;
     }
 
+    boolean usesStructure() {
+        for (Player player : players) {
+            if (Refs.reference(player.pager()) || Refs.reference(player.progress())) return true;
+            for (String ref : player.required()) if (Refs.reference(ref)) return true;
+            for (String ref : player.excluded()) if (Refs.reference(ref)) return true;
+        }
+        return false;
+    }
+
     static String localized(Map<String, String> text, String language) {
         if (text == null || text.isEmpty()) return "";
         String value = text.get(language);

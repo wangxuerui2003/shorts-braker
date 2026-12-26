@@ -18,6 +18,7 @@ final class LessonRunner {
     private boolean wrongApp;
     private String lastPackage, lastVersion, lastLabel;
     private Lesson.Mode lastMode = Lesson.Mode.REPLACE;
+    private int ownScreens;
 
     LessonRunner(BrakeService service, WindowManager wm) {
         this.service = service;
@@ -26,6 +27,11 @@ final class LessonRunner {
 
     boolean teaching() { return lesson != null; }
     Lesson lesson() { return lesson; }
+
+    void ownScreens(int count) {
+        ownScreens = Math.max(0, count);
+        updateCardVisibility();
+    }
 
     void start(Lesson next) {
         service.hide();
@@ -53,14 +59,17 @@ final class LessonRunner {
 
     void onEvent(AccessibilityEvent event) {
         if (lesson == null || event.getEventType() != AccessibilityEvent.TYPE_VIEW_SCROLLED
+                || event.getScrollDeltaX() != 0 && event.getScrollDeltaY() == 0
                 || !lesson.pkg().equals(String.valueOf(event.getPackageName()))) return;
         AccessibilityNodeInfo node = event.getSource();
         if (node == null) return;
         var screen = wm.getCurrentWindowMetrics().getBounds();
+        Box sourceBounds = PlayerReader.bounds(node);
+        boolean sourceFills = sourceBounds.fills(screen.width(), screen.height());
         AccessibilityNodeInfo candidate = node;
         String resource = candidate.getViewIdResourceName();
-        Box bounds = PlayerReader.bounds(candidate);
-        for (int i = 0; resource == null && i < 4; i++) {
+        Box bounds = sourceBounds;
+        for (int i = 0; missingId(resource) && i < 4; i++) {
             AccessibilityNodeInfo parent = candidate.getParent();
             if (parent == null) break;
             Box parentBounds = PlayerReader.bounds(parent);
@@ -71,9 +80,22 @@ final class LessonRunner {
             resource = candidate.getViewIdResourceName();
             bounds = parentBounds;
         }
-        if (resource == null || !bounds.fills(screen.width(), screen.height())) return;
-        String prefix = lesson.pkg() + ":id/";
-        lesson.scrolled(resource.startsWith(prefix) ? resource.substring(prefix.length()) : resource);
+        String named = null;
+        if (!missingId(resource) && bounds.fills(screen.width(), screen.height())) {
+            String prefix = lesson.pkg() + ":id/";
+            named = resource.startsWith(prefix) ? resource.substring(prefix.length()) : resource;
+        }
+        if (named != null) lesson.scrolled(named);
+        if (sourceFills) {
+            String ref = "class:" + String.valueOf(node.getClassName());
+            if (Refs.valid(ref, Refs.Kind.CLASS)) lesson.scrolled(ref);
+        }
+    }
+
+    private static boolean missingId(String resource) {
+        if (resource == null || !resource.contains(":id/") || !RuleJson.validId(resource)) return true;
+        return resource.startsWith("android:id/")
+                || RuleLearner.generic(resource.substring(resource.indexOf(":id/") + 4));
     }
 
     private final LessonCard.Actions actions = new LessonCard.Actions() {
@@ -108,6 +130,7 @@ final class LessonRunner {
     private void updateCard() {
         if (lesson == null) return;
         if (!addCard()) return;
+        updateCardVisibility();
         card.showStep(lesson, feedback, wrongApp);
     }
 
@@ -177,7 +200,7 @@ final class LessonRunner {
                 feedback = null;
                 wrongApp = false;
                 service.reloadRules();
-                if (addCard()) card.showSuccess(finished.label());
+                if (addCard()) card.showSuccess(finished.label(), result.player().progress() == null);
                 BrakeService.trace("lesson learned");
                 return;
             } catch (IOException | IllegalStateException e) {
@@ -209,6 +232,22 @@ final class LessonRunner {
             try {
                 wm.removeViewImmediate(old);
                 wm.addView(old, old.params());
+            } catch (IllegalArgumentException | IllegalStateException ignored) {
+            }
+        }
+    }
+
+    private void updateCardVisibility() {
+        if (card == null) return;
+        boolean hidden = ownScreens > 0;
+        card.setVisibility(hidden ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+        var params = card.params();
+        int touchable = ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+        int flags = hidden ? params.flags | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE : params.flags & touchable;
+        if (flags != params.flags) {
+            params.flags = flags;
+            try {
+                wm.updateViewLayout(card, params);
             } catch (IllegalArgumentException | IllegalStateException ignored) {
             }
         }

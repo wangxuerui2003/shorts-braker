@@ -1,9 +1,11 @@
 package io.github.wangxuerui2003.shortsbraker;
 
 import android.graphics.Rect;
+import android.os.SystemClock;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 /** Node references are confined to one inspection. Never inspect text or descriptions. */
@@ -14,20 +16,45 @@ final class PlayerReader {
         return new Box(rect.left, rect.top, rect.right, rect.bottom);
     }
 
-    private static Nodes nodes(AccessibilityNodeInfo root, AppRule rule) {
+    private static final class StructureState {
+        Map<String, Page.Node> nodes;
+    }
+
+    private static Nodes nodes(AccessibilityNodeInfo root, AppRule rule, int width, int height) {
+        StructureState structure = new StructureState();
         return new Nodes() {
             @Override public Box visible(String id) {
+                if (Refs.reference(id)) {
+                    Page.Node node = structure(root, structure, width, height).get(id);
+                    return node == null ? Box.EMPTY : node.box();
+                }
                 AccessibilityNodeInfo node = firstVisible(root, rule.fullId(id));
                 return node == null ? Box.EMPTY : bounds(node);
             }
 
             @Override public Box seekable(String id) {
+                if (Refs.reference(id)) {
+                    Page.Node node = structure(root, structure, width, height).get(id);
+                    return node == null ? Box.EMPTY : node.box();
+                }
                 AccessibilityNodeInfo node = firstVisible(root, rule.fullId(id));
                 if (node == null) return Box.EMPTY;
                 Box seek = seekBarIn(node);
                 return seek.present() ? seek : bounds(node);
             }
+
+            @Override public Box pager(String ref) {
+                if (Refs.kind(ref) != Refs.Kind.CLASS) return visible(ref);
+                Page.Node node = structure(root, structure, width, height).get(ref);
+                return node == null || !node.paged() ? Box.EMPTY : node.box();
+            }
         };
+    }
+
+    private static Map<String, Page.Node> structure(AccessibilityNodeInfo root, StructureState state,
+            int width, int height) {
+        if (state.nodes == null) state.nodes = Structure.read(element(root), width, height);
+        return state.nodes;
     }
 
     private static AccessibilityNodeInfo firstVisible(AccessibilityNodeInfo root, String fullId) {
@@ -62,6 +89,7 @@ final class PlayerReader {
             String type = String.valueOf(node.getClassName());
             nodes.put(id, new Page.Node(id, type, box, seek, node.isScrollable(), node.isClickable()));
         }
+        nodes.putAll(Structure.read(element(root), width, height));
         return new Page(kind, width, height, nodes);
     }
 
@@ -70,7 +98,7 @@ final class PlayerReader {
         if (node == null || depth > 80 || count[0] >= 2000) return;
         count[0]++;
         String resource = node.getViewIdResourceName();
-        if (resource != null && RuleJson.validId(resource)) {
+        if (resource != null && resource.contains(":id/") && RuleJson.validId(resource)) {
             String prefix = pkg + ":id/";
             ids.add(resource.startsWith(prefix) ? resource.substring(prefix.length()) : resource);
         }
@@ -83,12 +111,21 @@ final class PlayerReader {
     }
 
     static PlayerWindow read(AccessibilityNodeInfo root, FeedSession session, int width, int height,
-            Rulebook rulebook) {
+            Rulebook rulebook, BrakeService service) {
         if (root == null) return null;
         AppRule rule = rulebook.find(root.getPackageName());
         if (rule == null) return null;
-        return matchPlayers(rule, session.activity(rule, root.getWindowId()), root.getWindowId(),
-                width, height, nodes(root, rule), session);
+        boolean cache = service != null && rule.usesStructure();
+        long started = SystemClock.uptimeMillis();
+        if (cache) service.setCacheEnabled(true);
+        try {
+            return matchPlayers(rule, session.activity(rule, root.getWindowId()), root.getWindowId(),
+                    width, height, nodes(root, rule, width, height), session);
+        } finally {
+            if (cache) service.setCacheEnabled(false);
+            long took = SystemClock.uptimeMillis() - started;
+            if (cache && took > 30) BrakeService.trace("structure read " + took + " ms");
+        }
     }
 
     static PlayerWindow matchPlayers(AppRule rule, String activity, int windowId, int width, int height,
@@ -110,7 +147,15 @@ final class PlayerReader {
         Player target = player.player();
         if (root == null || root.getWindowId() != player.id() || !rule.pkg().equals(root.getPackageName()))
             return true;
-        if (target.skipsVideo(x, y, nodes(root, rule))) return true;
+        // Skip buttons are plain ids by rule validation, so a lightweight id-only lookup is enough.
+        Nodes nodes = new Nodes() {
+            @Override public Box visible(String id) {
+                AccessibilityNodeInfo node = firstVisible(root, rule.fullId(id));
+                return node == null ? Box.EMPTY : bounds(node);
+            }
+            @Override public Box seekable(String id) { return visible(id); }
+        };
+        if (target.skipsVideo(x, y, nodes)) return true;
         for (String id : target.clickTargets()) {
             for (var node : root.findAccessibilityNodeInfosByViewId(rule.fullId(id))) {
                 if (node.isVisibleToUser() && node.isClickable() && node.isEnabled()
@@ -119,5 +164,38 @@ final class PlayerReader {
             }
         }
         return false;
+    }
+
+    private static Structure.Element element(AccessibilityNodeInfo node) {
+        return new Structure.Element() {
+            @Override public String type() { return String.valueOf(node.getClassName()); }
+            @Override public String name() { return node.getViewIdResourceName(); }
+            @Override public Box box() { return bounds(node); }
+            @Override public int ownWidth() { return parentBounds().width(); }
+            @Override public int ownHeight() { return parentBounds().height(); }
+            @Override public boolean visible() { return node.isVisibleToUser(); }
+            @Override public boolean scroll() { return node.isScrollable(); }
+            @Override public boolean click() { return node.isClickable(); }
+            @Override public int rows() {
+                var collection = node.getCollectionInfo();
+                return collection == null ? -1 : collection.getRowCount();
+            }
+            @Override public int columns() {
+                var collection = node.getCollectionInfo();
+                return collection == null ? -1 : collection.getColumnCount();
+            }
+            @Override public int size() { return node.getChildCount(); }
+            @Override public Structure.Element child(int i) {
+                AccessibilityNodeInfo child = node.getChild(i);
+                return child == null ? null : element(child);
+            }
+
+            @SuppressWarnings("deprecation")
+            private Box parentBounds() {
+                Rect rect = new Rect();
+                node.getBoundsInParent(rect);
+                return new Box(rect.left, rect.top, rect.right, rect.bottom);
+            }
+        };
     }
 }

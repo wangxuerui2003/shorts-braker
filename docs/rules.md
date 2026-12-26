@@ -48,6 +48,7 @@ Use more than one player when an app has several video pages, or when two versio
 
 An ID is the part after `:id/` in an Android view ID.
 Write the full form, such as `com.other.library:id/pager`, if the control belongs to another package.
+Some fields also accept [other ways to point at a control](#controls-without-a-usable-id).
 
 | Field | Needed | Meaning |
 | --- | --- | --- |
@@ -72,6 +73,35 @@ That is why a rule needs the pager to fill the screen **and** other controls to 
 Good `required` controls are large containers that every video has, such as the player surface.
 Avoid captions, badges, or anything that only some videos show.
 Never identify a page by its text, by video length or by how often someone swipes.
+
+## Controls without a usable ID
+
+Some apps give every control the same meaningless ID, and apps built with Jetpack Compose often have no IDs at all.
+Their video pages still have a shape that is easy to recognise: one scrolling control fills the screen and shows exactly one page at a time.
+These references describe a control by that shape:
+
+| Reference | Meaning | Allowed in |
+| --- | --- | --- |
+| `class:<java class>` | In `pager`: the control of this class that fills the screen and swipes up and down one whole page at a time. In `required`: a control of this class inside that page, covering at least a fifth of the screen. In `progress`: a seek bar of this class. | `pager`, `required`, `progress` |
+| `tag:<name>` | A Compose test tag. It looks like an ID without a package in front. | `pager`, `required`, `excluded` |
+| `over:<java class>` | A control of this class covering at least a fifth of the screen on top of the pager or next to it, such as a comment sheet. | `excluded` |
+
+This is what a lesson in Xiaohongshu produces:
+
+```json
+{
+  "pager": "class:androidx.recyclerview.widget.RecyclerView",
+  "required": ["class:android.view.ViewGroup"],
+  "progress": "class:com.xingin.redview.seekbar.VideoSeekBar"
+}
+```
+
+A page only counts as one if its own height equals the height of the pager.
+That is how a tall post in a normal list is told apart from a video.
+A pager whose neighbours sit to the left or right, such as a photo viewer, never matches.
+
+Prefer IDs when the app has them.
+They say more about the page and are cheaper to look up.
 
 ## Apps that hide their page tree
 
@@ -128,5 +158,6 @@ In an exported file they sit next to the rule:
 ```
 
 `kind` is `video`, `comments` or `other`.
+An `id` can also be one of the references above, and `"paged": true` marks the control that shows one page at a time.
 A rule must match every `video` page and none of the others.
 When the evidence is checked in under `app/src/test/resources/pages`, the tests enforce exactly that on every build.

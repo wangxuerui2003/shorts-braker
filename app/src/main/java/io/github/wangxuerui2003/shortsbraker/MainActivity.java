@@ -335,11 +335,13 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        BrakeService.ownScreen(true);
         monitor.run();
         fillRules();
     }
 
     @Override protected void onPause() {
+        BrakeService.ownScreen(false);
         status.removeCallbacks(monitor);
         super.onPause();
     }

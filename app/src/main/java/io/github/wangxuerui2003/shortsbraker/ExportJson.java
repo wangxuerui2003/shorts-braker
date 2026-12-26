@@ -17,7 +17,7 @@ final class ExportJson {
     private static final Set<String> ROOT_KEYS = Set.of("schema", "rule", "evidence");
     private static final Set<String> EVIDENCE_KEYS = Set.of("package", "version", "scrolled", "pages");
     private static final Set<String> PAGE_KEYS = Set.of("kind", "width", "height", "nodes");
-    private static final Set<String> NODE_KEYS = Set.of("id", "class", "box", "seek", "scroll", "click");
+    private static final Set<String> NODE_KEYS = Set.of("id", "class", "box", "seek", "scroll", "click", "paged");
 
     private ExportJson() {}
 
@@ -117,7 +117,7 @@ final class ExportJson {
             boolean scroll = bool(value, "scroll", nodePath);
             boolean click = bool(value, "click", nodePath);
             Page.Node node = new Page.Node(id, string(value, "class"), box(array(value, "box"), nodePath + ".box"),
-                    seek, scroll, click);
+                    seek, scroll, click, bool(value, "paged", nodePath));
             nodes.put(id, node);
         }
         return new Page(kind, integer(object, "width", path), integer(object, "height", path), nodes);
@@ -143,6 +143,7 @@ final class ExportJson {
                 if (node.seek().present()) value.put("seek", box(node.seek()));
                 if (node.scroll()) value.put("scroll", true);
                 if (node.click()) value.put("click", true);
+                if (node.paged()) value.put("paged", true);
                 nodes.put(value);
             }
             item.put("nodes", nodes);

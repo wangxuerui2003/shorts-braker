@@ -27,7 +27,9 @@
     <string name="lesson_quit">不教了</string>
     <string name="lesson_wrong_app">先回到「%1$s」。</string>
     <string name="lesson_done">学会了。打开「%1$s」的视频划一下试试。</string>
-    <string name="problem_no_structure">「%1$s」没有把页面结构交给系统，这种方法教不会它。</string>
+    <string name="problem_no_structure">这一页没认出可以上下划的视频。打开一条铺满屏幕的视频再试。还是不行的话，「%1$s」就教不会。</string>
+    <string name="problem_no_swipe">没看到你划到下一条。先往上划到下一条视频，再点一次。</string>
+    <string name="lesson_no_progress">没认出进度条，所以横着拖进度也会被挡住。</string>
     <string name="problem_videos_differ">两次看到的页面不一样。请确认两次都停在全屏的竖屏视频上。</string>
     <string name="problem_comments">评论页和视频页看起来一样，学了会连评论一起挡住。</string>
     <string name="problem_other">普通页面和视频页看起来一样，学了会误拦普通页面。</string>

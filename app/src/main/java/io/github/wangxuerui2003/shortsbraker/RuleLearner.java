@@ -35,9 +35,15 @@ final class RuleLearner {
         for (String id : shared) {
             boolean fills = true;
             for (Page video : videos) fills &= video.visible(id).fills(video.width(), video.height());
-            if (fills) pagers.add(id);
+            if (!fills) continue;
+            if (Refs.kind(id) == Refs.Kind.CLASS
+                    && (!pagedInAll(id, videos) || !evidence.scrolled().contains(id))) continue;
+            pagers.add(id);
         }
-        if (pagers.isEmpty() || shared.size() < 2) return Result.failure(Problem.VIDEOS_DIFFER);
+        if (pagers.isEmpty() || shared.size() < 2) {
+            if (unscrolledPagedClass(evidence, videos)) return Result.failure(Problem.NO_SWIPE);
+            return Result.failure(Problem.VIDEOS_DIFFER);
+        }
         pagers.sort(pagerOrder(evidence, videos, others));
 
         Problem firstProblem = null;
@@ -51,7 +57,29 @@ final class RuleLearner {
             if (problem == null) return Result.success(player);
             if (firstProblem == null) firstProblem = problem;
         }
+        if (unscrolledPagedClass(evidence, videos)) return Result.failure(Problem.NO_SWIPE);
         return Result.failure(firstProblem == null ? Problem.VIDEOS_DIFFER : firstProblem);
+    }
+
+    private static boolean pagedInAll(String id, List<Page> videos) {
+        for (Page page : videos) {
+            Page.Node node = page.nodes().get(id);
+            if (node == null || !node.paged()) return false;
+        }
+        return true;
+    }
+
+    private static boolean unscrolledPagedClass(Evidence evidence, List<Page> videos) {
+        Set<String> common = new LinkedHashSet<>(videos.get(0).nodes().keySet());
+        for (int i = 1; i < videos.size(); i++) common.retainAll(videos.get(i).nodes().keySet());
+        for (String id : common) {
+            if (Refs.kind(id) != Refs.Kind.CLASS || evidence.scrolled().contains(id) || !pagedInAll(id, videos))
+                continue;
+            boolean fills = true;
+            for (Page video : videos) fills &= video.visible(id).fills(video.width(), video.height());
+            if (fills) return true;
+        }
+        return false;
     }
 
     static Problem structureProblem(Page video) {
@@ -71,9 +99,12 @@ final class RuleLearner {
         Page first = videos.get(0);
         String progress = progress(videos);
         List<String> required = new ArrayList<>();
+        boolean idsAvailable = false;
+        for (String id : shared) if (!id.equals(pager) && Refs.kind(id) == Refs.Kind.ID) idsAvailable = true;
+        boolean idsOnly = Refs.kind(pager) == Refs.Kind.ID && idsAvailable;
         List<String> preferred = new ArrayList<>();
         for (String id : shared) {
-            if (id.equals(pager)) continue;
+            if (id.equals(pager) || idsOnly && Refs.kind(id) != Refs.Kind.ID) continue;
             boolean absent = true;
             for (Page other : others) if (other.visible(id).present()) absent = false;
             if (absent) preferred.add(id);
@@ -96,9 +127,11 @@ final class RuleLearner {
         if (required.isEmpty()) {
             List<String> rest = new ArrayList<>(shared);
             rest.remove(pager);
+            if (idsOnly) rest.removeIf(id -> Refs.kind(id) != Refs.Kind.ID);
             rest.sort(areaOrder(first));
-            required.add(rest.get(0));
+            if (!rest.isEmpty()) required.add(rest.get(0));
         }
+        if (required.isEmpty()) return null;
 
         List<String> excluded = new ArrayList<>();
         Set<String> used = new HashSet<>();
@@ -106,7 +139,8 @@ final class RuleLearner {
             List<String> ids = new ArrayList<>();
             for (Page.Node node : page.nodes().values()) {
                 String id = node.id();
-                if (generic(id) || presentInAny(videos, id) || used.contains(id)) continue;
+                if (generic(id) || Refs.kind(id) == Refs.Kind.CLASS || presentInAny(videos, id) || used.contains(id))
+                    continue;
                 if (node.box().width() >= page.width() * .8 && node.box().height() >= page.height() * .2)
                     ids.add(id);
             }
@@ -125,7 +159,8 @@ final class RuleLearner {
             String addition = null;
             List<String> absent = new ArrayList<>();
             for (String id : shared) {
-                if (!id.equals(pager) && !required.contains(id) && !page.visible(id).present()) absent.add(id);
+                if (!id.equals(pager) && !required.contains(id) && !page.visible(id).present()
+                        && (!idsOnly || Refs.kind(id) == Refs.Kind.ID)) absent.add(id);
             }
             absent.sort(areaOrder(first));
             if (!absent.isEmpty()) addition = absent.get(0);
@@ -170,6 +205,7 @@ final class RuleLearner {
         return Comparator.<String, Boolean>comparing(id -> !evidence.scrolled().contains(id))
                 .thenComparing(id -> !scrollsInAll(id, videos))
                 .thenComparing(id -> fillsInOther(id, others))
+                .thenComparingInt(id -> refRank(id))
                 .thenComparingInt(order::indexOf);
     }
 
@@ -210,7 +246,16 @@ final class RuleLearner {
         return Comparator.<String>comparingInt(id -> {
             Box box = page.visible(id);
             return box.width() * box.height();
-        }).reversed().thenComparingInt(order::indexOf);
+        }).reversed().thenComparingInt(id -> refRank(id)).thenComparingInt(order::indexOf);
+    }
+
+    private static int refRank(String id) {
+        return switch (Refs.kind(id)) {
+            case ID -> 0;
+            case TAG -> 1;
+            case CLASS -> 2;
+            case OVER -> 3;
+        };
     }
 
     private static boolean presentInAny(List<Page> pages, String id) {
@@ -224,7 +269,8 @@ final class RuleLearner {
         for (Page page : videos) {
             for (Page.Node node : page.nodes().values()) {
                 String id = node.id();
-                if (generic(id) || !Player.isBar(page.seekable(id), page.width(), page.height())) continue;
+                if (generic(id) || Refs.kind(id) == Refs.Kind.TAG || Refs.kind(id) == Refs.Kind.OVER
+                        || !Player.isBar(page.seekable(id), page.width(), page.height())) continue;
                 String lower = id.toLowerCase(Locale.ROOT);
                 boolean namedSeek = lower.contains("seek") || lower.contains("scrub")
                         || lower.contains("time_bar") || lower.contains("timebar");
@@ -241,7 +287,8 @@ final class RuleLearner {
         List<String> result = new ArrayList<>();
         for (Page page : videos) {
             for (Page.Node node : page.nodes().values()) {
-                if (!node.click() || result.contains(node.id()) || result.size() == 6) continue;
+                if (!node.click() || Refs.kind(node.id()) != Refs.Kind.ID || result.contains(node.id())
+                        || result.size() == 6) continue;
                 String name = node.id();
                 int slash = name.indexOf(":id/");
                 if (slash >= 0) name = name.substring(slash + 4);
@@ -256,7 +303,7 @@ final class RuleLearner {
         return result;
     }
 
-    private static boolean generic(String id) {
+    static boolean generic(String id) {
         return id.startsWith("android:id/") || GENERIC.contains(id);
     }
 }

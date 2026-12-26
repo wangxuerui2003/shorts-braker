@@ -27,7 +27,9 @@
     <string name="lesson_quit">Quit</string>
     <string name="lesson_wrong_app">Go back to %1$s first.</string>
     <string name="lesson_done">Learned %1$s. Open a video and try to swipe.</string>
-    <string name="problem_no_structure">%1$s does not share its page structure with the system, so it cannot be learned this way.</string>
+    <string name="problem_no_structure">No full-screen swipe feed found on this page. Open a video that fills the screen and try again. If it still fails, %1$s cannot be taught.</string>
+    <string name="problem_no_swipe">I did not see you swipe to the next video. Swipe up once, then try again.</string>
+    <string name="lesson_no_progress">No seek bar found, so dragging to seek is blocked too.</string>
     <string name="problem_videos_differ">The two pages look different. Make sure both times you are on a full-screen vertical video.</string>
     <string name="problem_comments">The comments page looks the same as the video page, so comments would be blocked too.</string>
     <string name="problem_other">A normal page looks the same as the video page, so it would be blocked too.</string>

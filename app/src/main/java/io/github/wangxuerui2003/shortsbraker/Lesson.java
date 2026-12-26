@@ -41,7 +41,8 @@ final class Lesson {
             if (step == Step.NEXT_VIDEO) {
                 Evidence pair = new Evidence(pkg, version, scrolled, List.of(pages.get(0), page));
                 RuleLearner.Result result = RuleLearner.learn(pair);
-                if (result.problem() == Problem.VIDEOS_DIFFER) return result.problem();
+                if (result.problem() == Problem.VIDEOS_DIFFER || result.problem() == Problem.NO_SWIPE)
+                    return result.problem();
             }
         }
         pages.add(page);

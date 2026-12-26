@@ -12,6 +12,12 @@ There is no account, no network permission, no timer and no "five more minutes" 
 
 It works with four apps out of the box, and you can teach it a new app on the phone in about four taps, without writing code.
 
+<p>
+  <img src="docs/images/blocked-en.png" width="230" alt="A swipe was blocked on a video page">
+  <img src="docs/images/lesson-en.png" width="230" alt="The lesson card on top of a video">
+  <img src="docs/images/home-en.png" width="230" alt="The main screen with the list of apps">
+</p>
+
 ## Supported apps
 
 | App | Page it covers | Tested version |
@@ -53,7 +59,8 @@ The rule is only saved if it matches the videos and nothing else, and it starts 
 
 You can export the rule as a file, send it to a friend who can import it, or [contribute it](CONTRIBUTING.md#add-an-app) so everyone gets it in the next version.
 
-Some apps hide their page structure from accessibility services, or draw everything on one canvas.
+This works even if an app hides the names of its controls, as Xiaohongshu, Facebook and X do.
+Some apps hide their whole page structure from accessibility services, or draw everything on one canvas.
 Those cannot be taught this way.
 Shorts Braker tells you so and lets you export what it saw, which is a good start for a [hand-written rule](docs/rules.md).
 
