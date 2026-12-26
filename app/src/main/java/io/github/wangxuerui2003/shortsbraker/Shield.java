@@ -78,7 +78,8 @@ final class Shield extends FrameLayout {
         float x = e.getRawX(), y = e.getRawY();
         if (action == MotionEvent.ACTION_DOWN) {
             if (replaying || e.getDownTime() < suppressBefore) {
-                if (e.getDownTime() < suppressBefore) replayHitShield = true;
+                boolean sameStart = Math.abs(x - startX) <= 2 && Math.abs(y - startY) <= 2;
+                if (e.getDownTime() < suppressBefore && sameStart) replayHitShield = true;
                 BrakeService.trace("ignored replay");
                 return true;
             }
