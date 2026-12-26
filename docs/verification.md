@@ -6,7 +6,27 @@ Rules depend on the exact version of the other app, so this page says what was r
 
 Phone: Redmi K60 Ultra, Android 13, MIUI 14, 1220 x 2712.
 Touches were injected over adb on the physical phone, and the screen was compared before and after.
-These checks were done with OneClip 1.0 to 1.2, the earlier name of this app, using the same rules.
+
+### Shorts Braker 2.0.0
+
+These checks used debug builds of 2.0.0 while it was being finished.
+The video was paused before most swipe runs, so that any change on the screen would show.
+
+| App | Swipes that stayed on the same video | Also checked |
+| --- | --- | --- |
+| Bilibili 9.22.0 | 24 | pause, seek, comments, home page scrolling |
+| WeChat 8.0.80 | 20 | pause, seek, comments opened and closed 4 times in a row |
+| YouTube 21.15.291 | 24 | pause, seek, comments, home page scrolling |
+| Instagram 425.0.0.47.61 | 36 | pause, seek, comments, a Reel opened from search, leaving Reels |
+| Xiaohongshu 9.49.1 | 24 | pause, seek, comments, home page scrolling, photo notes and the photo viewer not covered |
+| Facebook 557.0.0.59.72 | 24 | pause, seek, comments, home page scrolling |
+| X 12.9.0-release.0 | 15 | pause, comments, home page scrolling |
+
+The rules for Xiaohongshu, Facebook and X were made by teaching the apps on this phone, not by hand.
+
+### OneClip 1.0 to 1.2
+
+OneClip is the earlier name of this app.
 
 | App | Swipes in a row that stayed on the same video | Also checked |
 | --- | --- | --- |
@@ -22,6 +42,12 @@ The [original notes](history/oneclip-releases.md) are in Chinese.
 
 - A swipe about 0.3 seconds after opening a Bilibili video got through, one at about 0.46 seconds was blocked.
 - WeChat hides its page tree, so its seek bar position is an estimate made on this one phone.
+- X has no seek bar that can be recognised, so dragging to seek is blocked there.
+- In Instagram, one tap on the home tab out of 20 was dropped after the comments had been open.
+  A second tap worked, and the cause is not known.
+- Xiaohongshu, Facebook and X are recognised by shape, which means reading more of the page.
+  While scrolling the Xiaohongshu home page this took about 13% of one CPU core, and nothing when the page was still.
+  Dropped frames did not increase.
 - Not tested: ads, live streams, shared links, split screen, landscape, and running for days without a restart.
 - YouTube and Instagram were tested as the official apps only, not as web pages, Lite versions or modified apps.
 

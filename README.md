@@ -10,7 +10,7 @@ You can still play, pause, seek, read comments and go back.
 Only the swipe that would bring the next video is blocked.
 There is no account, no network permission, no timer and no "five more minutes" button.
 
-It works with four apps out of the box, and you can teach it a new app on the phone in about four taps, without writing code.
+It works with seven apps out of the box, and you can teach it a new app on the phone in about four taps, without writing code.
 
 <p>
   <img src="docs/images/blocked-en.png" width="230" alt="A swipe was blocked on a video page">
@@ -26,6 +26,9 @@ It works with four apps out of the box, and you can teach it a new app on the ph
 | WeChat Channels | Feed opened from Discover | 8.0.80 |
 | YouTube | Shorts | 21.15.291 |
 | Instagram | Reels | 425.0.0.47.61 |
+| Xiaohongshu (RedNote) | Video notes | 9.49.1 |
+| Facebook | Reels | 557.0.0.59.72 |
+| X | Video feed, without seeking by drag | 12.9.0-release.0 |
 
 Other versions often work too, but an app update can rename its controls and break a rule.
 When that happens, teach the app again.

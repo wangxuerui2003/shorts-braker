@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "package": "com.twitter.android",
+  "name": {
+    "en": "X"
+  },
+  "scope": {
+    "en": "Video feed",
+    "zh": "视频连播"
+  },
+  "testedVersions": [
+    "12.9.0-release.0"
+  ],
+  "players": [
+    {
+      "pager": "class:android.view.View",
+      "required": [
+        "tag:VideoTab"
+      ],
+      "excluded": [
+        "tag:PostDetail"
+      ]
+    }
+  ]
+}

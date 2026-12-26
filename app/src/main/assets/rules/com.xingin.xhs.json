@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "package": "com.xingin.xhs",
+  "name": {
+    "en": "Xiaohongshu (RedNote)",
+    "zh": "小红书"
+  },
+  "scope": {
+    "en": "Video notes",
+    "zh": "视频笔记连播"
+  },
+  "testedVersions": [
+    "9.49.1"
+  ],
+  "players": [
+    {
+      "pager": "class:androidx.recyclerview.widget.RecyclerView",
+      "required": [
+        "class:android.view.ViewGroup"
+      ],
+      "progress": "class:com.xingin.redview.seekbar.VideoSeekBar"
+    }
+  ]
+}

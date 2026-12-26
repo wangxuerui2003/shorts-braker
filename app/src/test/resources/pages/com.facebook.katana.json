@@ -1,0 +1,143 @@
+{
+  "package": "com.facebook.katana",
+  "version": "557.0.0.59.72",
+  "scrolled": [
+    "class:androidx.recyclerview.widget.RecyclerView"
+  ],
+  "pages": [
+    {
+      "kind": "video",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "class:androidx.recyclerview.widget.RecyclerView",
+          "class": "androidx.recyclerview.widget.RecyclerView",
+          "box": [
+            0,
+            238,
+            1220,
+            2664
+          ],
+          "scroll": true,
+          "paged": true
+        },
+        {
+          "id": "class:android.view.ViewGroup",
+          "class": "android.view.ViewGroup",
+          "box": [
+            0,
+            239,
+            1220,
+            2664
+          ]
+        },
+        {
+          "id": "class:android.widget.Button",
+          "class": "android.widget.Button",
+          "box": [
+            0,
+            239,
+            1220,
+            2664
+          ]
+        },
+        {
+          "id": "class:android.widget.FrameLayout",
+          "class": "android.widget.FrameLayout",
+          "box": [
+            0,
+            239,
+            1220,
+            2664
+          ],
+          "click": true
+        }
+      ]
+    },
+    {
+      "kind": "video",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "class:android.widget.SeekBar",
+          "class": "android.widget.SeekBar",
+          "box": [
+            0,
+            2601,
+            1220,
+            2664
+          ]
+        },
+        {
+          "id": "class:androidx.recyclerview.widget.RecyclerView",
+          "class": "androidx.recyclerview.widget.RecyclerView",
+          "box": [
+            0,
+            238,
+            1220,
+            2664
+          ],
+          "scroll": true,
+          "paged": true
+        },
+        {
+          "id": "class:android.view.ViewGroup",
+          "class": "android.view.ViewGroup",
+          "box": [
+            0,
+            238,
+            1220,
+            2664
+          ]
+        },
+        {
+          "id": "class:android.widget.Button",
+          "class": "android.widget.Button",
+          "box": [
+            0,
+            238,
+            1220,
+            2664
+          ]
+        },
+        {
+          "id": "class:android.widget.FrameLayout",
+          "class": "android.widget.FrameLayout",
+          "box": [
+            0,
+            238,
+            1220,
+            2664
+          ],
+          "click": true
+        }
+      ]
+    },
+    {
+      "kind": "comments",
+      "width": 1220,
+      "height": 2712,
+      "nodes": []
+    },
+    {
+      "kind": "other",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "android:id/list",
+          "class": "androidx.recyclerview.widget.RecyclerView",
+          "box": [
+            0,
+            104,
+            1220,
+            2664
+          ],
+          "scroll": true
+        }
+      ]
+    }
+  ]
+}

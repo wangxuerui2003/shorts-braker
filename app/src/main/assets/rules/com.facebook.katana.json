@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "package": "com.facebook.katana",
+  "name": {
+    "en": "Facebook"
+  },
+  "scope": {
+    "en": "Reels"
+  },
+  "testedVersions": [
+    "557.0.0.59.72"
+  ],
+  "players": [
+    {
+      "pager": "class:androidx.recyclerview.widget.RecyclerView",
+      "required": [
+        "class:android.view.ViewGroup",
+        "class:android.widget.Button",
+        "class:android.widget.FrameLayout"
+      ],
+      "progress": "class:android.widget.SeekBar"
+    }
+  ]
+}

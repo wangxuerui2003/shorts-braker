@@ -26,6 +26,7 @@ public final class BrakeService extends AccessibilityService {
     private AccessibilityNodeInfo commentList;
     private int retries;
     private long openingUntil;
+    private long restUntil;
     private boolean active;
     private LessonRunner lessons;
     private final Runnable verifyOpening = this::inspect;
@@ -102,7 +103,8 @@ public final class BrakeService extends AccessibilityService {
             Player feed = rule.feed(activity);
             if (feed != null) observe(rule, feed, event);
             // Merge bursts of progress updates without delaying the first frame indefinitely.
-            if (!main.hasCallbacks(inspectLater)) main.postDelayed(inspectLater, shield == null ? 16 : 100);
+            if (!main.hasCallbacks(inspectLater)) main.postDelayed(inspectLater,
+                    shield == null ? Math.max(16, restUntil - SystemClock.uptimeMillis()) : 100);
         }
     }
 
@@ -210,8 +212,12 @@ public final class BrakeService extends AccessibilityService {
     private void inspect() {
         main.removeCallbacks(inspectLater);
         if (!active || (lessons != null && lessons.teaching())) return;
+        long started = SystemClock.uptimeMillis();
         var root = getRootInActiveWindow();
         PlayerWindow player = current(root);
+        // Big pages are slow to read. Rest in proportion, so scrolling a normal page stays cheap.
+        long read = SystemClock.uptimeMillis();
+        restUntil = read + Math.min(250, 3 * (read - started));
         if (player != null) openingUntil = 0;
         // The story activity can be focused before the animated pager reaches full width.
         // Block motion during that transition but never replay into an unverified player.

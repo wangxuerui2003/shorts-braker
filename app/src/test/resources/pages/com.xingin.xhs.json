@@ -1,0 +1,152 @@
+{
+  "package": "com.xingin.xhs",
+  "version": "9.49.1",
+  "scrolled": [
+    "class:androidx.recyclerview.widget.RecyclerView"
+  ],
+  "pages": [
+    {
+      "kind": "video",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "matrixNickNameView",
+          "class": "android.widget.TextView",
+          "box": [
+            186,
+            2181,
+            306,
+            2255
+          ]
+        },
+        {
+          "id": "noteContentLayout",
+          "class": "android.widget.FrameLayout",
+          "box": [
+            0,
+            2290,
+            1220,
+            2380
+          ],
+          "click": true
+        },
+        {
+          "id": "noteContentText",
+          "class": "android.widget.TextView",
+          "box": [
+            48,
+            2302,
+            1172,
+            2368
+          ]
+        },
+        {
+          "id": "class:com.xingin.redview.seekbar.VideoSeekBar",
+          "class": "com.xingin.redview.seekbar.VideoSeekBar",
+          "box": [
+            33,
+            2516,
+            1187,
+            2532
+          ]
+        },
+        {
+          "id": "class:androidx.recyclerview.widget.RecyclerView",
+          "class": "androidx.recyclerview.widget.RecyclerView",
+          "box": [
+            0,
+            0,
+            1220,
+            2664
+          ],
+          "scroll": true,
+          "paged": true
+        },
+        {
+          "id": "class:android.view.ViewGroup",
+          "class": "android.view.ViewGroup",
+          "box": [
+            0,
+            0,
+            1220,
+            2664
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "video",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "matrixNickNameView",
+          "class": "android.widget.TextView",
+          "box": [
+            186,
+            2175,
+            522,
+            2249
+          ]
+        },
+        {
+          "id": "class:com.xingin.redview.seekbar.VideoSeekBar",
+          "class": "com.xingin.redview.seekbar.VideoSeekBar",
+          "box": [
+            33,
+            2511,
+            1187,
+            2532
+          ]
+        },
+        {
+          "id": "class:androidx.recyclerview.widget.RecyclerView",
+          "class": "androidx.recyclerview.widget.RecyclerView",
+          "box": [
+            0,
+            0,
+            1220,
+            2664
+          ],
+          "scroll": true,
+          "paged": true
+        },
+        {
+          "id": "class:android.view.ViewGroup",
+          "class": "android.view.ViewGroup",
+          "box": [
+            0,
+            0,
+            1220,
+            2664
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "comments",
+      "width": 1220,
+      "height": 2712,
+      "nodes": []
+    },
+    {
+      "kind": "other",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "index_store",
+          "class": "android.view.ViewGroup",
+          "box": [
+            244,
+            2529,
+            488,
+            2664
+          ],
+          "click": true
+        }
+      ]
+    }
+  ]
+}

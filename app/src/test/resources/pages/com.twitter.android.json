@@ -1,0 +1,132 @@
+{
+  "package": "com.twitter.android",
+  "version": "12.9.0-release.0",
+  "scrolled": [
+    "class:android.view.View"
+  ],
+  "pages": [
+    {
+      "kind": "video",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "tag:VideoTab",
+          "class": "android.view.View",
+          "box": [
+            0,
+            0,
+            1220,
+            2712
+          ]
+        },
+        {
+          "id": "class:android.view.View",
+          "class": "android.view.View",
+          "box": [
+            0,
+            0,
+            1220,
+            2712
+          ],
+          "scroll": true,
+          "paged": true
+        }
+      ]
+    },
+    {
+      "kind": "video",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "tag:VideoTab",
+          "class": "android.view.View",
+          "box": [
+            0,
+            0,
+            1220,
+            2712
+          ]
+        },
+        {
+          "id": "class:android.view.View",
+          "class": "android.view.View",
+          "box": [
+            0,
+            0,
+            1220,
+            2712
+          ],
+          "scroll": true,
+          "paged": true
+        }
+      ]
+    },
+    {
+      "kind": "comments",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "tag:PostDetail",
+          "class": "android.view.View",
+          "box": [
+            0,
+            0,
+            1220,
+            2712
+          ]
+        },
+        {
+          "id": "tag:post-detail-reply-text-field",
+          "class": "android.widget.EditText",
+          "box": [
+            168,
+            2484,
+            740,
+            2628
+          ],
+          "click": true
+        }
+      ]
+    },
+    {
+      "kind": "other",
+      "width": 1220,
+      "height": 2712,
+      "nodes": [
+        {
+          "id": "tag:MainLanding",
+          "class": "android.view.View",
+          "box": [
+            0,
+            0,
+            1220,
+            2712
+          ]
+        },
+        {
+          "id": "tag:scaffold_home_tabbed",
+          "class": "android.view.View",
+          "box": [
+            0,
+            0,
+            1220,
+            2712
+          ]
+        },
+        {
+          "id": "tag:timeline_post",
+          "class": "android.view.View",
+          "box": [
+            180,
+            1679,
+            1039,
+            1737
+          ]
+        }
+      ]
+    }
+  ]
+}
