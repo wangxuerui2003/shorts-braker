@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (not released yet)
+## 2.0.0 (2026-12-26)
 
 The first public version, renamed from OneClip to Shorts Braker.
 
