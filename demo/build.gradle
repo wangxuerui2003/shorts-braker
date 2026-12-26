@@ -42,7 +42,7 @@ def emulatorGuard = tasks.register('checkEmulatorSerial') {
         }.standardOutput.asText.get()
         def devices = output.readLines().findAll { it.endsWith('\tdevice') }
         if (devices.isEmpty())
-            throw new GradleException('No Android device is attached. Start the shortsbraker_e2e emulator first.')
+            throw new GradleException('No Android device is attached. Start an emulator with Android 13 or later first.')
         def bad = devices.collect { it.split('\t')[0] }.findAll { !it.startsWith('emulator-') }
         if (!bad.isEmpty())
             throw new GradleException("Physical Android device attached: ${bad.join(', ')}. Set ANDROID_SERIAL to an emulator serial or use -PallowPhysicalDevice.")
