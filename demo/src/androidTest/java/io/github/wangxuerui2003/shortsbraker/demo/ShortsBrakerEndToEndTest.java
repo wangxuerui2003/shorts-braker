@@ -47,7 +47,7 @@ public final class ShortsBrakerEndToEndTest {
         servicesBefore = shell("settings get secure enabled_accessibility_services");
         enabledBefore = shell("settings get secure accessibility_enabled");
         shell("pm clear " + APP);
-        shell("settings put secure enabled_accessibility_services ''");
+        shell("settings delete secure enabled_accessibility_services");
         shell("settings put secure accessibility_enabled 0");
         SystemClock.sleep(500);
         long processEnd = SystemClock.uptimeMillis() + 6000;
@@ -70,7 +70,7 @@ public final class ShortsBrakerEndToEndTest {
             }
             if (SystemClock.uptimeMillis() >= retry) {
                 if (shell("pidof " + APP).isEmpty()) shell("am start -n " + APP + "/.MainActivity");
-                shell("settings put secure enabled_accessibility_services ''");
+                shell("settings delete secure enabled_accessibility_services");
                 shell("settings put secure accessibility_enabled 0");
                 SystemClock.sleep(150);
                 shell("settings put secure enabled_accessibility_services " + COMPONENT);
@@ -86,8 +86,11 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     @After public void tearDown() throws Exception {
-        shell("settings put secure enabled_accessibility_services " +
-                (servicesBefore == null || servicesBefore.equals("null") ? "''" : servicesBefore));
+        if (servicesBefore == null || servicesBefore.isEmpty() || servicesBefore.equals("null")) {
+            shell("settings delete secure enabled_accessibility_services");
+        } else {
+            shell("settings put secure enabled_accessibility_services " + servicesBefore);
+        }
         shell("settings put secure accessibility_enabled " +
                 (enabledBefore == null || enabledBefore.equals("null") ? "0" : enabledBefore));
     }
@@ -168,7 +171,7 @@ public final class ShortsBrakerEndToEndTest {
         SystemClock.sleep(700);
         assertNotNull("failure card primary button missing", waitRes(APP, "lesson_primary", 5000));
         assertNotNull("Try again is missing", device.findObject(By.text("Try again")));
-        String rules = shell("run-as " + APP + " ls files/rules 2>&1");
+        String rules = shell("run-as " + APP + " ls files/rules");
         assertFalse("a rule was saved: " + rules, rules.contains(DEMO));
         clickRes(APP, "lesson_close");
         SystemClock.sleep(400);
