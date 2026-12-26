@@ -23,8 +23,8 @@ The video was paused before most swipe runs, so that any change on the screen wo
 | X 12.9.0-release.0 | 15 | pause, comments, home page scrolling |
 
 The rules for Xiaohongshu, Facebook and X were made by teaching the apps on this phone, not by hand.
-The signed 2.0.0 build was then checked again with 12 swipes each in Bilibili and Xiaohongshu.
-The other five apps were not repeated with that build.
+The signed 2.0.0 build was then checked again with 12 swipes each in Bilibili, WeChat, YouTube, Instagram and Xiaohongshu, plus pausing and leaving the video.
+Facebook and X were not repeated with it, but the debug build they were tested with had the same app code.
 
 ### OneClip 1.0 to 1.2
 
@@ -47,6 +47,8 @@ The [original notes](history/oneclip-releases.md) are in Chinese.
 - X has no seek bar that can be recognised, so dragging to seek is blocked there.
 - In Instagram, one tap on the home tab out of 20 was dropped after the comments had been open.
   A second tap worked, and the cause is not known.
+- In YouTube, the first of 11 taps did not leave the video paused.
+  The other ten worked, and it is not known whether that tap was dropped or resumed a paused video.
 - Xiaohongshu, Facebook and X are recognised by shape, which means reading more of the page.
   While scrolling the Xiaohongshu home page this took about 13% of one CPU core, and nothing when the page was still.
   Dropped frames did not increase.
