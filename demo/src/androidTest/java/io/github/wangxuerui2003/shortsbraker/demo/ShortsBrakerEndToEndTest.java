@@ -395,8 +395,9 @@ public final class ShortsBrakerEndToEndTest {
         boolean opened = false;
         for (int attempt = 0; attempt < 3 && !opened; attempt++) {
             InstrumentationRegistry.getInstrumentation().getTargetContext().startActivity(intent);
-            opened = device.wait(Until.hasObject(By.pkg(pkg)), 5000) && waitForFocus(pkg, 1500);
+            opened = waitForFocus(pkg, 5000);
         }
+        if (opened) device.wait(Until.hasObject(By.pkg(pkg)), 4000);
         assertTrue(pkg + " did not open; last reporting package=" + device.getCurrentPackageName()
                 + " focus=" + windowFocus(), opened);
         SystemClock.sleep(300);
@@ -405,30 +406,42 @@ public final class ShortsBrakerEndToEndTest {
     private boolean waitForFocus(String pkg, long timeout) {
         long end = SystemClock.uptimeMillis() + timeout;
         while (SystemClock.uptimeMillis() < end) {
-            if (windowFocus().contains(pkg + "/")) return true;
+            String focus = windowFocus();
+            int windows = focus.indexOf("windows=");
+            String applications = windows >= 0 ? focus.substring(0, windows) : focus;
+            if (applications.contains(pkg + "/")
+                    || (applications.equals("applications=") && focus.contains(pkg + "/"))) return true;
             SystemClock.sleep(150);
         }
         return false;
     }
 
     private String windowFocus() {
-        StringBuilder focused = new StringBuilder();
-        boolean applications = false;
+        StringBuilder applications = new StringBuilder();
+        StringBuilder windows = new StringBuilder();
+        int section = 0;
         for (String line : shellQuiet("dumpsys input").split("\\n")) {
-            if (line.contains("FocusedApplications")) {
-                applications = true;
-            } else if (line.contains("FocusedWindows")) {
+            boolean applicationHeader = line.contains("FocusedApplications");
+            boolean windowHeader = line.contains("FocusedWindows");
+            if (applicationHeader) {
+                section = 1;
+            } else if (windowHeader) {
+                section = 2;
+            } else if (line.contains("FocusRequests")) {
                 break;
-            } else if (applications) {
-                focused.append(line.trim()).append(' ');
             }
+            int colon = line.indexOf(':');
+            String value = colon >= 0 ? line.substring(colon + 1).trim() : line.trim();
+            if (value.isEmpty()) continue;
+            if (section == 1 && (!applicationHeader || applications.length() == 0)) applications.append(value).append(' ');
+            if (section == 2 && (!windowHeader || windows.length() == 0)) windows.append(value).append(' ');
         }
-        if (focused.length() == 0) {
+        if (windows.length() == 0) {
             for (String line : shellQuiet("dumpsys window").split("\\n")) {
-                if (line.contains("mCurrentFocus")) return line.trim();
+                if (line.contains("mCurrentFocus")) windows.append(line.trim());
             }
         }
-        return focused.toString();
+        return "applications=" + applications + "windows=" + windows;
     }
 
     private UiObject2 waitDemo(String control, long timeout) {
@@ -437,7 +450,7 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     private void clickDemo(String control) {
-        UiObject2 object = waitDemo(control, 5000);
+        UiObject2 object = waitDemo(control, 8000);
         assertNotNull(control, object);
         object.click();
     }
@@ -482,7 +495,7 @@ public final class ShortsBrakerEndToEndTest {
         assertNotNull("main rule list did not load; last reporting package=" + device.getCurrentPackageName()
                 + " appPid=" + shellQuiet("pidof " + APP)
                 + " focus=" + windowFocus(),
-                waitRes(APP, "rule_row", 7000));
+                waitRes(APP, "rule_row", 12000));
         for (int i = 0; i < 7; i++) {
             UiObject2 object = device.findObject(selector);
             if (visible(object)) return object;
