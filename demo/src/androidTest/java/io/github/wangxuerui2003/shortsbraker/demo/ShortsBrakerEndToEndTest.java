@@ -13,6 +13,7 @@ import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.uiautomator.By;
+import androidx.test.uiautomator.BySelector;
 import androidx.test.uiautomator.Configurator;
 import androidx.test.uiautomator.UiDevice;
 import androidx.test.uiautomator.UiObject2;
@@ -146,7 +147,7 @@ public final class ShortsBrakerEndToEndTest {
     @Test public void t03_deletingRuleLetsSwipesThroughAgain() {
         teachLesson(true);
         launch(APP);
-        clickText("Demo Feed");
+        clickMainText("Demo Feed");
         clickText("Delete");
         clickText("DELETE");
         launch(DEMO);
@@ -253,7 +254,7 @@ public final class ShortsBrakerEndToEndTest {
 
     private void assertSystemAppsAreNotPickable() {
         launch(APP);
-        clickRes(APP, "main_teach");
+        clickMainRes("main_teach");
         UiObject2 search = waitRes(APP, "picker_search", 5000);
         assertNotNull(search);
         search.setText("com.android.settings");
@@ -306,7 +307,7 @@ public final class ShortsBrakerEndToEndTest {
 
     private void startLessonFromPicker() {
         launch(APP);
-        clickRes(APP, "main_teach");
+        clickMainRes("main_teach");
         UiObject2 search = waitRes(APP, "picker_search", 5000);
         assertNotNull(search);
         search.setText("Demo Feed");
@@ -403,6 +404,29 @@ public final class ShortsBrakerEndToEndTest {
         UiObject2 object = waitRes(pkg, id, 5000);
         assertNotNull(pkg + ":id/" + id, object);
         object.click();
+    }
+
+    private void clickMainRes(String id) {
+        UiObject2 object = findInMain(By.res(APP, id));
+        assertNotNull(APP + ":id/" + id, object);
+        object.click();
+    }
+
+    private void clickMainText(String text) {
+        UiObject2 object = findInMain(By.text(text));
+        assertNotNull(text, object);
+        object.click();
+    }
+
+    private UiObject2 findInMain(BySelector selector) {
+        for (int i = 0; i < 7; i++) {
+            UiObject2 object = device.findObject(selector);
+            if (object != null) return object;
+            int x = device.getDisplayWidth() / 2, h = device.getDisplayHeight();
+            device.swipe(x, (int) (h * .72), x, (int) (h * .42), 14);
+            SystemClock.sleep(350);
+        }
+        return device.findObject(selector);
     }
 
     private void clickText(String text) {
