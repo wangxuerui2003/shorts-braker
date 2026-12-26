@@ -132,7 +132,7 @@ final class Shield extends FrameLayout {
         path.moveTo(startX, startY);
         if (drag) path.lineTo(endX, startY);
         var gesture = new GestureDescription.Builder()
-                .addStroke(new GestureDescription.StrokeDescription(path, 0, drag ? 230 : 40))
+                .addStroke(new GestureDescription.StrokeDescription(path, 0, drag ? 230 : 90))
                 .build();
         region(true);
         dispatchReplay = () -> {
