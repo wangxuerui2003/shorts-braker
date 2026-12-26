@@ -79,6 +79,7 @@ public final class ShortsBrakerEndToEndTest {
             SystemClock.sleep(250);
         }
         assertTrue("Shorts Braker service did not connect", connected);
+        shell("logcat -c");
         resetDemoState();
         launch(DEMO);
     }
@@ -104,6 +105,7 @@ public final class ShortsBrakerEndToEndTest {
     private void lessonBlocksSwipesButKeepsControls() {
         teachLesson(true);
         openFeed();
+        waitForGuard();
         int page = DemoState.page.get();
         for (int i = 0; i < 4; i++) swipeUp(18);
         for (int i = 0; i < 2; i++) swipeDown(10);
@@ -152,7 +154,7 @@ public final class ShortsBrakerEndToEndTest {
         clickText("DELETE");
         launch(DEMO);
         openFeed();
-        swipeChangesPage(18, "swipe stayed blocked after delete");
+        swipeChangesPage(35, "swipe stayed blocked after delete");
     }
 
     @Test public void t04_allHomeCapturesFailAndSaveNoRule() throws Exception {
@@ -170,7 +172,7 @@ public final class ShortsBrakerEndToEndTest {
         clickRes(APP, "lesson_close");
         SystemClock.sleep(400);
         openFeed();
-        swipeChangesPage(18, "swipe was blocked although no rule was saved");
+        swipeChangesPage(35, "swipe was blocked although no rule was saved");
     }
 
     @Test public void t05_captureInWrongAppRecordsNothing() {
@@ -207,6 +209,7 @@ public final class ShortsBrakerEndToEndTest {
         assertEquals("1 / 4", step.getText());
         finishLessonFromCurrentPosition(true);
         openFeed();
+        waitForGuard();
         int page = DemoState.page.get();
         swipeUp(18);
         SystemClock.sleep(500);
@@ -358,6 +361,16 @@ public final class ShortsBrakerEndToEndTest {
         waitFor(() -> DemoState.feedOpen.get(), 2000, "feed did not open");
         assertNotNull(waitDemo("video_title", 3000));
         SystemClock.sleep(250);
+    }
+
+    private void waitForGuard() {
+        waitFor(() -> {
+            try {
+                return shell("logcat -d -s ShortsBraker:I").contains("guard on");
+            } catch (IOException e) {
+                return false;
+            }
+        }, 8000, "guard did not turn on");
     }
 
     private void launch(String pkg) {
