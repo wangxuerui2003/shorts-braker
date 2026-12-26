@@ -389,9 +389,23 @@ public final class ShortsBrakerEndToEndTest {
         assertNotNull(intent);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         if (DEMO.equals(pkg)) intent.putExtra("nameless", DemoState.nameless.get());
-        InstrumentationRegistry.getInstrumentation().getTargetContext().startActivity(intent);
-        device.wait(Until.hasObject(By.pkg(pkg)), 5000);
+        boolean opened = false;
+        for (int attempt = 0; attempt < 3 && !opened; attempt++) {
+            InstrumentationRegistry.getInstrumentation().getTargetContext().startActivity(intent);
+            opened = device.wait(Until.hasObject(By.pkg(pkg)), 5000) && waitForFocus(pkg, 1500);
+        }
+        assertTrue(pkg + " did not open; last reporting package=" + device.getCurrentPackageName()
+                + " focus=" + shellQuiet("dumpsys window | grep mCurrentFocus"), opened);
         SystemClock.sleep(300);
+    }
+
+    private boolean waitForFocus(String pkg, long timeout) {
+        long end = SystemClock.uptimeMillis() + timeout;
+        while (SystemClock.uptimeMillis() < end) {
+            if (shellQuiet("dumpsys window | grep mCurrentFocus").contains(pkg + "/")) return true;
+            SystemClock.sleep(150);
+        }
+        return false;
     }
 
     private UiObject2 waitDemo(String control, long timeout) {
@@ -442,7 +456,10 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     private UiObject2 findInMain(BySelector selector) {
-        assertNotNull("main rule list did not load", waitRes(APP, "rule_row", 7000));
+        assertNotNull("main rule list did not load; last reporting package=" + device.getCurrentPackageName()
+                + " appPid=" + shellQuiet("pidof " + APP)
+                + " focus=" + shellQuiet("dumpsys window | grep mCurrentFocus"),
+                waitRes(APP, "rule_row", 7000));
         for (int i = 0; i < 7; i++) {
             UiObject2 object = device.findObject(selector);
             if (visible(object)) return object;
@@ -575,6 +592,14 @@ public final class ShortsBrakerEndToEndTest {
     }
 
     private interface Check { boolean ok(); }
+
+    private String shellQuiet(String command) {
+        try {
+            return shell(command);
+        } catch (IOException e) {
+            return "unavailable";
+        }
+    }
 
     private String shell(String command) throws IOException {
         return device.executeShellCommand(command).trim();

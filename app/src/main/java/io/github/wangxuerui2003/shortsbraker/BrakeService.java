@@ -9,6 +9,7 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -266,6 +267,14 @@ public final class BrakeService extends AccessibilityService {
         if (shield != owner || !focused(owner.player.id())) return true;
         var root = getRootInActiveWindow();
         return !owner.player.samePage(current(root)) || PlayerReader.consumeTap(owner.player, root, x, y);
+    }
+
+    boolean consumeSeek(Shield owner, float x, float y, float endX) {
+        if (shield != owner || !focused(owner.player.id())) return true;
+        var root = getRootInActiveWindow();
+        boolean rtl = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        return !owner.player.samePage(current(root))
+                || PlayerReader.consumeSeek(owner.player, root, x, y, endX, rtl);
     }
 
     void hide() {

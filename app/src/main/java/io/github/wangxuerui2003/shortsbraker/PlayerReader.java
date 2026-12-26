@@ -1,6 +1,7 @@
 package io.github.wangxuerui2003.shortsbraker;
 
 import android.graphics.Rect;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.LinkedHashMap;
@@ -163,6 +164,45 @@ final class PlayerReader {
                     return node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
             }
         }
+        return false;
+    }
+
+    static boolean consumeSeek(PlayerWindow player, AccessibilityNodeInfo root,
+            float x, float y, float endX, boolean rtl) {
+        AppRule rule = player.rule();
+        if (root == null || root.getWindowId() != player.id() || !rule.pkg().equals(root.getPackageName()))
+            return true;
+        int action = AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId();
+        AccessibilityNodeInfo node = actionAt(root, x, y, action, new int[1]);
+        if (node == null) return false;
+        var range = node.getRangeInfo();
+        Rect rect = new Rect();
+        node.getBoundsInScreen(rect);
+        if (range == null || range.getMax() <= range.getMin() || rect.width() <= 0) return false;
+        float distance = rtl ? rect.right - endX : endX - rect.left;
+        float portion = Math.max(0, Math.min(1, distance / (float) rect.width()));
+        float value = range.getMin() + portion * (range.getMax() - range.getMin());
+        Bundle arguments = new Bundle();
+        arguments.putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, value);
+        return node.performAction(action, arguments);
+    }
+
+    private static AccessibilityNodeInfo actionAt(AccessibilityNodeInfo node, float x, float y,
+            int action, int[] count) {
+        if (node == null || count[0] >= 1200 || !node.isVisibleToUser()) return null;
+        count[0]++;
+        Rect rect = new Rect();
+        node.getBoundsInScreen(rect);
+        if (!rect.contains((int) x, (int) y)) return null;
+        for (int i = node.getChildCount() - 1; i >= 0; i--) {
+            AccessibilityNodeInfo found = actionAt(node.getChild(i), x, y, action, count);
+            if (found != null) return found;
+        }
+        return node.isEnabled() && supports(node, action) ? node : null;
+    }
+
+    private static boolean supports(AccessibilityNodeInfo node, int action) {
+        for (var available : node.getActionList()) if (available.getId() == action) return true;
         return false;
     }
 

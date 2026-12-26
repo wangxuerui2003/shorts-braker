@@ -24,9 +24,10 @@ final class Shield extends FrameLayout {
     private boolean hinted;
     private int generation;
     private boolean replaying;
+    private boolean replayHitShield;
     private long suppressBefore;
     private Runnable dispatchReplay;
-    private final Runnable timeout = () -> finish(generation);
+    private Runnable timeout;
 
     static WindowManager.LayoutParams params() {
         var p = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -63,7 +64,8 @@ final class Shield extends FrameLayout {
                 Region.Op.DIFFERENCE);
         if (open) {
             int x = Math.round(startX) - origin[0], y = Math.round(startY) - origin[1];
-            area.op(x - 3, y - 3, x + 4, y + 4, Region.Op.DIFFERENCE);
+            int radius = Math.round(8 * getResources().getDisplayMetrics().density);
+            area.op(x - radius, y - radius, x + radius + 1, y + radius + 1, Region.Op.DIFFERENCE);
         }
         surface.setTouchableRegion(area);
         requestLayout();
@@ -76,6 +78,7 @@ final class Shield extends FrameLayout {
         float x = e.getRawX(), y = e.getRawY();
         if (action == MotionEvent.ACTION_DOWN) {
             if (replaying || e.getDownTime() < suppressBefore) {
+                if (e.getDownTime() < suppressBefore) replayHitShield = true;
                 BrakeService.trace("ignored replay");
                 return true;
             }
@@ -99,8 +102,11 @@ final class Shield extends FrameLayout {
         BrakeService.trace(result.name());
         if (result == DragRule.Action.BLOCK) {
             if (!hinted) hint();
-        } else if (result != DragRule.Action.TAP || !service.consumeTap(this, startX, startY)) {
-            replay(down, x, result == DragRule.Action.SEEK);
+        } else {
+            boolean consumed = result == DragRule.Action.TAP
+                    ? service.consumeTap(this, startX, startY)
+                    : service.consumeSeek(this, startX, startY, x);
+            if (!consumed) replay(down, x, result == DragRule.Action.SEEK);
         }
         return true;
     }
@@ -126,26 +132,43 @@ final class Shield extends FrameLayout {
     }
 
     private void replay(PlayerWindow down, float endX, boolean drag) {
+        replay(down, endX, drag, 0);
+    }
+
+    private void replay(PlayerWindow down, float endX, boolean drag, int retry) {
         int token = ++generation;
         replaying = true;
+        replayHitShield = false;
         Path path = new Path();
         path.moveTo(startX, startY);
         if (drag) path.lineTo(endX, startY);
         var gesture = new GestureDescription.Builder()
                 .addStroke(new GestureDescription.StrokeDescription(path, 0, drag ? 230 : 90))
                 .build();
+        Runnable complete = () -> {
+            if (generation != token) return;
+            boolean hitShield = replayHitShield;
+            finish(token);
+            if (hitShield && retry == 0 && isAttachedToWindow()) {
+                BrakeService.trace("retry replay");
+                postDelayed(() -> {
+                    if (original == null && !replaying) replay(down, endX, drag, retry + 1);
+                }, 120);
+            }
+        };
+        timeout = complete;
         region(true);
         dispatchReplay = () -> {
             if (token != generation || !isAttachedToWindow()) return;
             if (!service.canReplay(this, down, drag)) { BrakeService.trace("page changed"); finish(token); return; }
             suppressBefore = SystemClock.uptimeMillis() + (drag ? 260 : 65);
             boolean sent = service.dispatchGesture(gesture, new GestureResultCallback() {
-                @Override public void onCompleted(GestureDescription g) { finish(token); }
-                @Override public void onCancelled(GestureDescription g) { BrakeService.trace("cancelled"); finish(token); }
+                @Override public void onCompleted(GestureDescription g) { complete.run(); }
+                @Override public void onCancelled(GestureDescription g) { BrakeService.trace("cancelled"); complete.run(); }
             }, null);
-            if (!sent) finish(token);
+            if (!sent) complete.run();
         };
-        postDelayed(timeout, 550);
+        postDelayed(timeout, 1500);
     }
 
     @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
@@ -153,21 +176,24 @@ final class Shield extends FrameLayout {
         Runnable dispatch = dispatchReplay;
         if (dispatch != null) {
             dispatchReplay = null;
-            postDelayed(dispatch, 60);
+            postDelayed(dispatch, 160);
         }
     }
 
     private void finish(int token) {
         if (generation != token) return;
         generation++;
-        removeCallbacks(timeout);
+        if (timeout != null) removeCallbacks(timeout);
+        timeout = null;
         replaying = false;
+        replayHitShield = false;
         region(false);
     }
 
     @Override protected void onDetachedFromWindow() {
         generation++;
-        removeCallbacks(timeout);
+        if (timeout != null) removeCallbacks(timeout);
+        timeout = null;
         super.onDetachedFromWindow();
     }
 }
